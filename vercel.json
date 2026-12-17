@@ -1,0 +1,18 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "fastapi",
+  "functions": {
+    "main.py": {
+      "maxDuration": 300,
+      "includeFiles": "app/**"
+    }
+  },
+  "regions": [
+    "yul1"
+  ],
+  "crons": [
+    {
+      "path": "/internal/tasks/retention",
+      "schedule": "0 5 * * *"
+    }
+  ]
