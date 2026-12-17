@@ -1,0 +1,26 @@
+{
+  "publisher": "Steps to Justice / Community Legal Education Ontario",
+  "retrievedOn": "2026-12-16",
+  "topics": {
+    "housing": {
+      "en-CA": {"title": "Housing Law", "url": "https://stepstojustice.ca/legal-topic/housing-law/"},
+      "fr-CA": {"title": "Droit du logement", "url": "https://stepstojustice.ca/fr/legal-topic/housing-law/"}
+    },
+    "employment": {
+      "en-CA": {"title": "Employment and Work", "url": "https://stepstojustice.ca/legal-topic/employment-and-work/"},
+      "fr-CA": {"title": "Emploi et travail", "url": "https://stepstojustice.ca/fr/legal-topic/employment-and-work/"}
+    },
+    "family": {
+      "en-CA": {"title": "Family Law", "url": "https://stepstojustice.ca/legal-topic/family-law/"},
+      "fr-CA": {"title": "Droit de la famille", "url": "https://stepstojustice.ca/fr/legal-topic/family-law/"}
+    },
+    "income-assistance": {
+      "en-CA": {"title": "Income Assistance", "url": "https://stepstojustice.ca/legal-topic/income-assistance/"},
+      "fr-CA": {"title": "Aide sociale et pensions", "url": "https://stepstojustice.ca/fr/legal-topic/income-assistance/"}
+    },
+    "consumer": {
+      "en-CA": {"title": "Debt and Consumer Rights", "url": "https://stepstojustice.ca/legal-topic/debt-and-consumer-rights/"},
+      "fr-CA": {"title": "Dettes et droits des consommateurs", "url": "https://stepstojustice.ca/fr/legal-topic/debt-and-consumer-rights/"}
+    }
+  }
+}

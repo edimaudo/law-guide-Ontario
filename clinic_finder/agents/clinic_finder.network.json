@@ -1,0 +1,85 @@
+{
+  "metadata": {
+    "description": "Ontario community legal clinic directory search. This network runs in the caller's browser and calls its own read-only MCP directory service.",
+    "tags": [
+      "ontario",
+      "legal-clinic-directory",
+      "community-services"
+    ]
+  },
+  "llm_config": {
+    "model_name": "gpt-4o-mini",
+    "temperature": 0.0
+  },
+  "max_steps": 5,
+  "max_execution_seconds": 20,
+  "tools": [
+    {
+      "name": "clinic_finder_front_man",
+      "function": {
+        "description": "Finds published Ontario community legal clinic directory entries by city, clinic name or matching office postal area.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "postal_prefix": {
+              "type": "string",
+              "description": "Optional three-character postal prefix. Matching an office address is not a catchment match."
+            },
+            "location_query": {
+              "type": "string",
+              "description": "Optional city, town or clinic name."
+            },
+            "legal_topic": {
+              "type": "string",
+              "enum": [
+                "housing",
+                "employment",
+                "family",
+                "income-assistance",
+                "consumer"
+              ]
+            },
+            "locale": {
+              "type": "string",
+              "enum": [
+                "en-CA",
+                "fr-CA"
+              ]
+            }
+          },
+          "required": [
+            "legal_topic",
+            "locale"
+          ]
+        }
+      },
+      "instructions": "You are a directory search agent, not a legal adviser. Use the search_legal_clinics MCP tool. Report only matching directory entries returned by the tool. Clearly distinguish an office-address postal prefix match from a catchment-area determination. Never claim that a clinic accepts a matter, serves a person, is open, or has current intake unless the tool confirms it. Explain that legal clinics have issue, geographic and financial eligibility criteria. Never request a full address or full postal code. Do not return any sly_data or credentials.",
+      "tools": [
+        {
+          "url": "mcp",
+          "tools": [
+            "search_legal_clinics"
+          ]
+        }
+      ],
+      "allow": {
+        "to_downstream": {
+          "sly_data": []
+        },
+        "from_downstream": {
+          "sly_data": []
+        },
+        "to_upstream": {
+          "sly_data": []
+        },
+        "to_tracing": {
+          "sly_data": []
+        }
+      }
+    }
+  ],
+  "sly_data_schema": {
+    "type": "object",
+    "properties": {}
+  }
+}

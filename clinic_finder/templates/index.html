@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="{{ locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{{ "Trouver de l’aide juridique gratuite" if locale == "fr-CA" else "Find free legal help" }}</title>
+  <link rel="stylesheet" href="/static/clinic.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">{{ "Passer au contenu principal" if locale == "fr-CA" else "Skip to main content" }}</a>
+  <header class="site-header">
+    <nav aria-label="{{ 'Langue' if locale == 'fr-CA' else 'Language' }}">
+      <a href="/?lang=en-CA" lang="en-CA" {% if locale == 'en-CA' %}aria-current="page"{% endif %}>English</a>
+      <a href="/?lang=fr-CA" lang="fr-CA" {% if locale == 'fr-CA' %}aria-current="page"{% endif %}>Français</a>
+    </nav>
+  </header>
+  <main id="main">
+    {% if locale == "fr-CA" %}
+      <h1>Trouver de l’aide juridique gratuite</h1>
+      <p class="intro">Les cliniques juridiques communautaires peuvent offrir de l’aide gratuite. Vérifiez si elles desservent votre secteur.</p>
+      <section class="notice" aria-labelledby="call-title">
+        <h2 id="call-title">Appelez avant de vous déplacer</h2>
+        <p>Le répertoire peut être incomplet. Appelez la clinique pour vérifier si elle dessert votre secteur et accepte de nouveaux clients.</p>
+      </section>
+      <section aria-labelledby="directory-title">
+        <h2 id="directory-title">Répertoire officiel</h2>
+        <p><a class="button" href="https://www.legalaid.on.ca/fr/legal-clinics/" target="_blank" rel="noopener noreferrer">Trouver une clinique</a></p>
+      </section>
+      <section aria-labelledby="listings-title">
+        <h2 id="listings-title">Cliniques avec une adresse M3J</h2>
+        <p>Ces adresses sont dans le secteur M3J. Elles ne confirment pas que la clinique dessert votre domicile. Appelez d’abord.</p>
+        <article class="clinic-entry">
+          <h3>Services juridiques communautaires Jane Finch</h3>
+          <address>1315 Finch Avenue West, bureau 409, Toronto (Ontario) M3J 2G6</address>
+          <p><a href="tel:+14163980677">416-398-0677</a> · <a href="https://www.legalaid.on.ca/fr/legal-clinics/jane-finch-community-legal-services/" target="_blank" rel="noopener noreferrer">Profil officiel</a></p>
+          <p>Le profil indique des services en logement en anglais et en français. Appelez pour vérifier si votre secteur est desservi.</p>
+        </article>
+        <article class="clinic-entry">
+          <h3>Programme de services juridiques communautaires et d’aide juridique (CLASP)</h3>
+          <address>Osgoode Hall Law School, 4700 Keele Street, North York (Ontario) M3J 1P3</address>
+          <p><a href="tel:+14167365029">416-736-5029</a> · <a href="https://www.yorku.ca/osgoode/clinics/community-legal-aid-services-program-clasp/" target="_blank" rel="noopener noreferrer">Renseignements officiels</a></p>
+          <p>Ce service juridique étudiant peut vous aider selon votre situation. Appelez pour vérifier.</p>
+        </article>
+      </section>
+      <section aria-labelledby="phone-title">
+        <h2 id="phone-title">Aide par téléphone</h2>
+        <dl><dt>Sans frais — Aide juridique Ontario</dt><dd><a href="tel:18006688258">1-800-668-8258</a></dd><dt>Toronto et le Grand Toronto</dt><dd><a href="tel:14169791446">416-979-1446</a></dd></dl>
+      </section>
+      <details class="privacy-details">
+        <summary>Quels renseignements sont partagés?</summary>
+        <p>Après votre approbation, seuls votre préfixe postal de trois caractères, le sujet et la langue sont transmis. Votre nom, votre adresse complète et votre description ne le sont pas.</p>
+      </details>
+    {% else %}
+      <h1>Find free legal help</h1>
+      <p class="intro">Community legal clinics may offer free help. Check whether a clinic serves your area.</p>
+      <section class="notice" aria-labelledby="call-title">
+        <h2 id="call-title">Call before you go</h2>
+        <p>Directory results may be incomplete. Call the clinic to check whether it serves your area and is taking new clients.</p>
+      </section>
+      <section aria-labelledby="directory-title">
+        <h2 id="directory-title">Official clinic directory</h2>
+        <p><a class="button" href="https://www.legalaid.on.ca/legal-clinics/" target="_blank" rel="noopener noreferrer">Find a clinic</a></p>
+      </section>
+      <section aria-labelledby="listings-title">
+        <h2 id="listings-title">Clinics with an M3J address</h2>
+        <p>These addresses are in the M3J area. This does not mean the clinic serves your home. Call first.</p>
+        <article class="clinic-entry">
+          <h3>Jane Finch Community Legal Services</h3>
+          <address>1315 Finch Avenue West, Suite 409, Toronto, ON M3J 2G6</address>
+          <p><a href="tel:+14163980677">416-398-0677</a> · <a href="https://www.legalaid.on.ca/legal-clinics/jane-finch-community-legal-services/" target="_blank" rel="noopener noreferrer">Official profile</a></p>
+          <p>The profile lists housing help in English and French. Call to check whether it serves your area.</p>
+        </article>
+        <article class="clinic-entry">
+          <h3>Community and Legal Aid Services Programme (CLASP)</h3>
+          <address>Osgoode Hall Law School, 4700 Keele Street, North York, ON M3J 1P3</address>
+          <p><a href="tel:+14167365029">416-736-5029</a> · <a href="https://www.yorku.ca/osgoode/clinics/community-legal-aid-services-program-clasp/" target="_blank" rel="noopener noreferrer">Official information</a></p>
+          <p>This is a student legal service. Call to ask whether it can help with your situation.</p>
+        </article>
+      </section>
+      <section aria-labelledby="phone-title">
+        <h2 id="phone-title">Help by phone</h2>
+        <dl><dt>Toll-free — Legal Aid Ontario</dt><dd><a href="tel:18006688258">1-800-668-8258</a></dd><dt>Toronto and the GTA</dt><dd><a href="tel:14169791446">416-979-1446</a></dd></dl>
+      </section>
+      <details class="privacy-details">
+        <summary>What information is shared?</summary>
+        <p>After you approve a search, the app sends only your three-character postal prefix, the topic and your language. It does not send your name, full address or story.</p>
+      </details>
+    {% endif %}
+  </main>
+</body>
+</html>

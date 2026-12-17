@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "law-guide-ontario"
+version = "1.0.0"
+description = "Bilingual, source-backed Ontario legal information and guided pathways."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115,<1.0",
+  "uvicorn[standard]>=0.30,<1.0",
+  "jinja2>=3.1,<4.0",
+  "pydantic>=2.7,<3.0",
+  "reportlab>=4.2,<5.0",
+  "pypdf>=5,<7",
+  "httpx>=0.27,<1.0",
+]
+
+[project.scripts]
+agentic-pii-guard = "agentic_pii_guard.cli:main"
+
+[project.optional-dependencies]
+test = [
+  "httpx>=0.27,<1.0",
+  "pytest>=8.0,<10.0",
+  "playwright>=1.45,<2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = ["browser: real browser user journeys and accessibility regression checks"]
+
+[tool.setuptools.packages.find]
+include = ["law_guide*", "clinic_finder*", "agentic_pii_guard*"]
+
+[tool.setuptools.package-data]
+law_guide = ["data/*.json", "data/agents/*.json", "templates/*.html", "static/css/*.css", "static/js/*.js"]
+clinic_finder = ["data/*.json", "agents/*.json", "templates/*.html", "static/*.css"]

@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="{{ locale }}" data-theme="light" data-scale="medium" data-contrast="normal" data-spacing="normal" data-underline="normal" data-motion="normal">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Plain-language legal information for people in Ontario.">
+  <meta name="clinic-finder-url" content="{{ clinic_finder_url }}">
+  <title data-i18n="pageTitle">Law Guide Ontario</title>
+  <link rel="stylesheet" href="/static/css/site.css">
+  <script src="/static/js/agent-runtime.js" defer></script>
+  <script src="/static/js/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-actions">
+      <button class="text-button" id="assistant-open" type="button">{{ "Paramètres de l’assistant" if locale == "fr-CA" else "Assistant settings" }}</button>
+      <button class="text-button" id="access-open" type="button" data-i18n="displaySettings">Display settings</button>
+      <button class="text-button" id="language-switch" type="button" aria-label="Passer en français">Français</button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="search-start" aria-labelledby="page-heading">
+      <h1 id="page-heading" data-i18n="heroTitle">What happened?</h1>
+      <form class="search-form" id="search-form" role="search">
+        <label for="search-input" data-i18n="searchLabel">Describe what happened</label>
+        <div class="search-row">
+          <input id="search-input" type="search" maxlength="500" placeholder="For example: My landlord wants to move in" data-i18n-placeholder="searchPlaceholder" aria-describedby="search-help" autocomplete="off">
+          <button class="primary-button" type="submit" data-i18n="searchButton">Find help</button>
+        </div>
+        <p class="search-help" id="search-help" data-i18n="searchHelper">Do not include names, addresses or other personal details. Your search is not saved.</p>
+      </form>
+      <p class="status-line" id="triage-status" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+    </section>
+
+    <section class="results-section" id="guided" aria-labelledby="results-heading" hidden>
+      <h2 id="results-heading" class="visually-hidden" tabindex="-1" data-i18n="resultsTitle">Information for your situation</h2>
+
+      <section id="pathway-content" class="pathway-content" aria-labelledby="pathway-title" hidden>
+        <h2 id="pathway-title" tabindex="-1"></h2>
+        <article id="guided-step" class="guided-step" aria-labelledby="guided-step-title">
+          <h3 id="guided-step-title" tabindex="-1"></h3>
+          <p id="guided-step-summary"></p>
+          <a id="guided-step-source" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
+          <div class="step-navigation" id="step-navigation">
+            <button class="secondary-button" id="step-back" type="button" data-i18n="back" hidden>Back</button>
+            <button class="primary-button" id="step-next" type="button" data-i18n="next">Next</button>
+          </div>
+        </article>
+        <section id="other-options" class="other-options" aria-labelledby="other-options-title" hidden>
+          <div class="other-options-heading">
+            <h3 id="other-options-title" tabindex="-1" data-i18n="otherOptionsTitle">Other options</h3>
+            <button class="text-button" id="review-steps" type="button" data-i18n="reviewSteps">Review the steps</button>
+          </div>
+          <details id="date-tool" class="tool-disclosure">
+            <summary data-i18n="dateToolTitle">Check the dates on your notice</summary>
+            <div class="disclosure-content">
+              <p data-i18n="dateToolIntro">This counts the days between the dates. It cannot confirm whether the notice is valid.</p>
+              <form id="date-form" class="date-form">
+                <input id="notice-type" type="hidden" value="N12">
+                <div class="form-field">
+                  <label for="received-date" data-i18n="dateReceived">What date did you get the notice?</label>
+                  <input id="received-date" type="date" required>
+                  <p class="field-hint" data-i18n="serviceDateHint">How the notice was delivered can affect which date counts.</p>
+                </div>
+                <div class="form-field">
+                  <label for="termination-date" data-i18n="terminationDate">What date does it say you must move out?</label>
+                  <input id="termination-date" type="date" required>
+                </div>
+                <div class="form-field">
+                  <label for="n12-reason" data-i18n="n12Reason">Who does the notice say will move in?</label>
+                  <select id="n12-reason">
+                    <option value="unknown" data-i18n="notSure">I'm not sure</option>
+                    <option value="landlord_personal_use" data-i18n="landlordUse">The landlord or a family member</option>
+                    <option value="purchaser_personal_use" data-i18n="purchaserUse">Someone buying the home</option>
+                  </select>
+                </div>
+                <button class="secondary-button" type="submit" data-i18n="checkDate">Check the dates</button>
+              </form>
+              <div id="deadline-result" class="result-message" role="status" aria-live="polite" aria-atomic="true" data-i18n="noDateResult">Enter both dates to check them.</div>
+            </div>
+          </details>
+
+          <details id="checklist-section" class="tool-disclosure">
+            <summary data-i18n="checklistTitle">Get your papers together</summary>
+            <div class="disclosure-content">
+              <ul id="pathway-documents" class="checklist"></ul>
+              <button class="secondary-button" id="save-checklist" type="button" data-i18n="saveChecklist">Save checked items on this device</button>
+              <p class="field-hint" id="checklist-status" role="status" aria-live="polite" data-i18n="checklistLocalOnly">This list stays in this browser.</p>
+            </div>
+          </details>
+
+          <details id="after-move-out" class="tool-disclosure" hidden>
+            <summary data-i18n="afterMoveOutTitle">What if the person does not move in?</summary>
+            <div class="disclosure-content"><p id="after-move-out-text"></p></div>
+          </details>
+
+          <details id="sources-section" class="tool-disclosure sources-disclosure" hidden>
+            <summary data-i18n="sourcesTitle">Sources used for this information</summary>
+            <div class="disclosure-content">
+              <p id="source-coverage" class="field-hint"></p>
+              <ul id="source-list" class="source-list"></ul>
+            </div>
+          </details>
+
+          <details class="tool-disclosure" id="action-workspace">
+            <summary>{{ "Espace de préparation du dossier" if locale == "fr-CA" else "Legal action workspace" }}</summary>
+            <div class="disclosure-content">
+              <p class="field-hint">{{ "Les renseignements privés restent dans le formulaire jusqu’à ce que vous les effaciez ou quittiez la page. Ils ne sont pas transmis au serveur, au modèle ou aux cliniques sans approbation distincte. Utilisez le stockage chiffré pour enregistrer un dossier." if locale == "fr-CA" else "Private details remain in the form until you clear them or leave the page. They are not sent to the application server, model or clinics unless you separately approve a specific action. Use encrypted case storage to save a case." }}</p>
+              <details class="tool-disclosure case-vault" id="case-vault">
+                <summary>{{ "Stockage chiffré des dossiers" if locale == "fr-CA" else "Encrypted case storage" }}</summary>
+                <div class="disclosure-content">
+                  <p class="field-hint">{{ "Les dossiers enregistrés sont chiffrés dans ce navigateur. Choisissez une phrase secrète d’au moins 12 caractères. Elle n’est pas récupérable si vous la perdez. Exportez une sauvegarde chiffrée pour conserver une copie." if locale == "fr-CA" else "Saved cases are encrypted in this browser. Choose a passphrase of at least 12 characters. It cannot be recovered if lost. Export an encrypted backup to keep a copy." }}</p>
+                  <label for="case-vault-passphrase">{{ "Phrase secrète" if locale == "fr-CA" else "Passphrase" }}</label><input id="case-vault-passphrase" type="password" minlength="12" autocomplete="current-password">
+                  <div class="inline-actions"><button class="secondary-button" id="unlock-case-vault" type="button">{{ "Créer ou déverrouiller" if locale == "fr-CA" else "Create or unlock" }}</button><button class="text-button" id="lock-case-vault" type="button">{{ "Verrouiller" if locale == "fr-CA" else "Lock" }}</button></div>
+                  <p id="case-vault-status" class="status-line" role="status" aria-live="polite"></p>
+                  <div id="case-vault-controls" hidden>
+                    <label for="case-record-name">{{ "Nom du dossier" if locale == "fr-CA" else "Case name" }}</label><input id="case-record-name" type="text" maxlength="100" placeholder="Housing matter">
+                    <button class="secondary-button" id="save-case-record" type="button">{{ "Enregistrer le dossier actuel" if locale == "fr-CA" else "Save current case" }}</button>
+                    <label for="saved-case-list">{{ "Dossiers enregistrés" if locale == "fr-CA" else "Saved cases" }}</label><select id="saved-case-list"></select>
+                    <div class="inline-actions"><button class="secondary-button" id="load-case-record" type="button">{{ "Reprendre" if locale == "fr-CA" else "Resume" }}</button><button class="text-button" id="delete-case-record" type="button">{{ "Supprimer" if locale == "fr-CA" else "Delete" }}</button></div>
+                    <div class="inline-actions"><button class="text-button" id="export-case-vault" type="button">{{ "Exporter la sauvegarde chiffrée" if locale == "fr-CA" else "Export encrypted backup" }}</button><label class="text-button" for="import-case-vault">{{ "Importer une sauvegarde" if locale == "fr-CA" else "Import backup" }}</label><input id="import-case-vault" type="file" accept="application/json,.json" hidden></div>
+                  </div>
+                </div>
+              </details>
+              <form id="private-intake-form" class="intake-grid" autocomplete="off">
+                <div class="form-field"><label for="intake-topic">{{ "Domaine juridique" if locale == "fr-CA" else "Legal area" }}</label><select id="intake-topic"><option value="housing">{{ "Logement" if locale == "fr-CA" else "Housing" }}</option><option value="employment">{{ "Emploi" if locale == "fr-CA" else "Employment" }}</option><option value="family">{{ "Famille" if locale == "fr-CA" else "Family" }}</option><option value="income-assistance">{{ "Aide au revenu" if locale == "fr-CA" else "Income assistance" }}</option><option value="consumer">{{ "Consommation et dettes" if locale == "fr-CA" else "Consumer and debt" }}</option></select></div>
+                <div class="form-field"><label for="intake-stage">{{ "Où en êtes-vous?" if locale == "fr-CA" else "Where are you in the process?" }}</label><select id="intake-stage"><option value="unsure">{{ "Je ne suis pas certain" if locale == "fr-CA" else "I'm not sure" }}</option><option value="information">{{ "Je cherche des renseignements" if locale == "fr-CA" else "I am gathering information" }}</option><option value="respond">{{ "Je dois répondre à une lettre ou un avis" if locale == "fr-CA" else "I need to respond to a letter or notice" }}</option><option value="application">{{ "J'ai présenté une demande ou une réclamation" if locale == "fr-CA" else "I have made an application or claim" }}</option><option value="hearing">{{ "Une audience ou une date au tribunal est prévue" if locale == "fr-CA" else "A hearing or court date is scheduled" }}</option><option value="decision">{{ "J'ai reçu une décision" if locale == "fr-CA" else "I have received a decision" }}</option></select></div>
+                <div class="form-field"><label for="intake-urgency">{{ "Y a-t-il une date urgente?" if locale == "fr-CA" else "Is there an urgent date?" }}</label><select id="intake-urgency"><option value="no">{{ "Non / Je ne sais pas" if locale == "fr-CA" else "No / I don't know" }}</option><option value="within_7_days">{{ "Dans les 7 prochains jours" if locale == "fr-CA" else "Within the next 7 days" }}</option><option value="within_30_days">{{ "Dans les 30 prochains jours" if locale == "fr-CA" else "Within the next 30 days" }}</option><option value="past">{{ "La date est déjà passée" if locale == "fr-CA" else "The date has already passed" }}</option></select></div>
+                <div class="form-field"><label for="intake-stage-date">{{ "Date de l'avis, de la décision ou de l'audience" if locale == "fr-CA" else "Date on the notice, decision or hearing" }}</label><input id="intake-stage-date" type="date"></div>
+                <div class="form-field intake-notes" id="intake-housing-fields"><label for="intake-housing-type">{{ "Type de problème de logement" if locale == "fr-CA" else "Housing issue" }}</label><select id="intake-housing-type"><option value="notice">{{ "Avis ou expulsion" if locale == "fr-CA" else "Notice or eviction" }}</option><option value="repairs">{{ "Réparations ou entretien" if locale == "fr-CA" else "Repairs or maintenance" }}</option><option value="rent">{{ "Loyer ou augmentation" if locale == "fr-CA" else "Rent or increase" }}</option><option value="other">{{ "Autre problème" if locale == "fr-CA" else "Another housing issue" }}</option></select></div>
+                <div class="form-field intake-notes" id="intake-employment-fields" hidden><label for="intake-employment-type">{{ "Type de problème d'emploi" if locale == "fr-CA" else "Employment issue" }}</label><select id="intake-employment-type"><option value="wages">{{ "Salaire impayé" if locale == "fr-CA" else "Unpaid wages" }}</option><option value="termination">{{ "Congédiement ou mise à pied" if locale == "fr-CA" else "Termination or layoff" }}</option><option value="harassment">{{ "Harcèlement ou discrimination" if locale == "fr-CA" else "Harassment or discrimination" }}</option><option value="safety">{{ "Santé et sécurité" if locale == "fr-CA" else "Workplace health and safety" }}</option></select></div>
+                <div class="form-field intake-notes" id="intake-family-fields" hidden><label for="intake-family-type">{{ "Sujet familial" if locale == "fr-CA" else "Family matter" }}</label><select id="intake-family-type"><option value="separation">{{ "Séparation ou divorce" if locale == "fr-CA" else "Separation or divorce" }}</option><option value="parenting">{{ "Responsabilités parentales" if locale == "fr-CA" else "Parenting arrangements" }}</option><option value="support">{{ "Pension alimentaire" if locale == "fr-CA" else "Child or spousal support" }}</option><option value="safety">{{ "Sécurité ou violence familiale" if locale == "fr-CA" else "Safety or family violence concern" }}</option></select></div>
+                <div class="form-field intake-notes" id="intake-benefits-fields" hidden><label for="intake-benefits-type">{{ "Type de prestation" if locale == "fr-CA" else "Benefit issue" }}</label><select id="intake-benefits-type"><option value="application">{{ "Demande" if locale == "fr-CA" else "Application" }}</option><option value="reduction">{{ "Réduction ou arrêt" if locale == "fr-CA" else "Reduction or cutoff" }}</option><option value="overpayment">{{ "Trop-payé ou remboursement" if locale == "fr-CA" else "Overpayment or repayment" }}</option><option value="appeal">{{ "Révision ou appel" if locale == "fr-CA" else "Review or appeal" }}</option></select></div>
+                <div class="form-field intake-notes" id="intake-consumer-fields" hidden><label for="intake-consumer-type">{{ "Type de problème de consommation" if locale == "fr-CA" else "Consumer issue" }}</label><select id="intake-consumer-type"><option value="refund">{{ "Remboursement ou produit" if locale == "fr-CA" else "Refund or product" }}</option><option value="debt">{{ "Recouvrement de dette" if locale == "fr-CA" else "Debt collection" }}</option><option value="scam">{{ "Fraude ou arnaque" if locale == "fr-CA" else "Fraud or scam" }}</option><option value="court">{{ "Documents judiciaires" if locale == "fr-CA" else "Court documents" }}</option></select></div>
+                <div class="form-field"><label for="intake-full-name">{{ "Nom complet" if locale == "fr-CA" else "Full name" }}</label><input id="intake-full-name" type="text" maxlength="160" autocomplete="name"></div>
+                <div class="form-field"><label for="intake-email">{{ "Courriel" if locale == "fr-CA" else "Email" }}</label><input id="intake-email" type="email" maxlength="240" autocomplete="email"></div>
+                <div class="form-field"><label for="intake-phone">{{ "Téléphone" if locale == "fr-CA" else "Phone" }}</label><input id="intake-phone" type="tel" maxlength="40" autocomplete="tel"></div>
+                <div class="form-field"><label for="intake-address">{{ "Adresse" if locale == "fr-CA" else "Street address" }}</label><input id="intake-address" type="text" maxlength="240" autocomplete="street-address"></div>
+                <div class="form-field"><label for="intake-postal">{{ "Code postal complet" if locale == "fr-CA" else "Full postal code" }}</label><input id="intake-postal" type="text" maxlength="7" autocomplete="postal-code"></div>
+                <div class="form-field"><label for="intake-income">{{ "Revenu mensuel approximatif (facultatif)" if locale == "fr-CA" else "Approximate monthly income (optional)" }}</label><input id="intake-income" type="text" maxlength="80" inputmode="decimal"></div>
+                <div class="form-field"><label for="intake-immigration">{{ "Renseignements sur le statut d’immigration (facultatif)" if locale == "fr-CA" else "Immigration-status details (optional)" }}</label><input id="intake-immigration" type="text" maxlength="180"></div>
+                <div class="form-field"><label for="intake-issue-date">{{ "Date importante liée au problème" if locale == "fr-CA" else "Important date related to the issue" }}</label><input id="intake-issue-date" type="date"></div>
+                <div class="form-field"><label for="intake-opposing-party">{{ "Autre partie (facultatif)" if locale == "fr-CA" else "Other party (optional)" }}</label><input id="intake-opposing-party" type="text" maxlength="160"></div>
+                <div class="form-field intake-notes"><label for="intake-private-notes">{{ "Notes privées sur la situation" if locale == "fr-CA" else "Private notes about the situation" }}</label><textarea id="intake-private-notes" rows="4" maxlength="3000"></textarea></div>
+              </form>
+              <div class="dialog-actions inline-actions">
+                <button class="secondary-button" id="clear-private-intake" type="button">{{ "Effacer les renseignements privés" if locale == "fr-CA" else "Clear private details" }}</button>
+              </div>
+              <p class="field-hint" id="private-intake-status" role="status" aria-live="polite">{{ "Aucun renseignement privé n’est conservé." if locale == "fr-CA" else "No private details are stored." }}</p>
+              <div class="form-field deadline-workspace">
+                <h3>{{ "Vérifier une date limite" if locale == "fr-CA" else "Check a possible deadline" }}</h3>
+                <label for="deadline-type">{{ "Type de délai" if locale == "fr-CA" else "Deadline type" }}</label>
+                <select id="deadline-type">
+                  <option value="n12_notice_date_check">{{ "Vérification préliminaire des dates d’un avis N12" if locale == "fr-CA" else "N12 notice date check" }}</option>
+                  <option value="esa_claim">{{ "Réclamation selon les normes d’emploi (2 ans)" if locale == "fr-CA" else "Employment Standards Act claim (2 years)" }}</option>
+                  <option value="benefits_internal_review">{{ "Révision interne OW/POSPH (30 jours)" if locale == "fr-CA" else "OW/ODSP internal review (30 days)" }}</option>
+                  <option value="benefits_appeal_after_decision">{{ "Appel après la décision de révision (30 jours)" if locale == "fr-CA" else "Appeal after internal review decision (30 days)" }}</option>
+                  <option value="benefits_appeal_no_decision">{{ "Appel si aucune décision de révision (estimation)" if locale == "fr-CA" else "Appeal if no review decision (estimate)" }}</option>
+                  <option value="small_claims_defence">{{ "Défense à la Cour des petites créances" if locale == "fr-CA" else "Small Claims Court Defence" }}</option>
+                </select>
+                <div id="deadline-trigger-wrap">
+                  <label for="deadline-trigger-date" id="deadline-trigger-label">{{ "Date de réception ou de l’événement" if locale == "fr-CA" else "Date received or event date" }}</label>
+                  <input id="deadline-trigger-date" type="date">
+                </div>
+                <div id="deadline-second-date-wrap" hidden>
+                  <label for="deadline-second-date">{{ "Date de la demande de révision interne" if locale == "fr-CA" else "Date the internal review was requested" }}</label>
+                  <input id="deadline-second-date" type="date">
+                </div>
+                <div id="deadline-n12-fields" class="form-field" hidden>
+                  <label for="deadline-n12-received">{{ "Date de réception de l’avis" if locale == "fr-CA" else "Date you received the notice" }}</label>
+                  <input id="deadline-n12-received" type="date">
+                  <label for="deadline-n12-termination">{{ "Date de fin de location indiquée" if locale == "fr-CA" else "Termination date shown on the notice" }}</label>
+                  <input id="deadline-n12-termination" type="date">
+                  <label for="deadline-n12-reason">{{ "Qui doit emménager?" if locale == "fr-CA" else "Who is supposed to move in?" }}</label>
+                  <select id="deadline-n12-reason">
+                    <option value="unknown">{{ "Je ne sais pas" if locale == "fr-CA" else "Not sure" }}</option>
+                    <option value="landlord_personal_use">{{ "Le propriétaire ou un membre de sa famille" if locale == "fr-CA" else "The landlord or a family member" }}</option>
+                    <option value="purchaser_personal_use">{{ "L’acheteur" if locale == "fr-CA" else "The purchaser" }}</option>
+                  </select>
+                </div>
+                <button class="secondary-button" id="calculate-deadline" type="button">{{ "Calculer une estimation" if locale == "fr-CA" else "Calculate an estimate" }}</button>
+                <p id="deadline-workspace-result" class="result-message" role="status" aria-live="polite"></p>
+              </div>
+              <div class="action-plan" aria-labelledby="action-plan-heading">
+                <h3 id="action-plan-heading">{{ "Votre plan d’action" if locale == "fr-CA" else "Your action plan" }}</h3>
+                <ul id="action-plan-list"><li>{{ "Votre liste apparaîtra ici lorsque vous préparerez un plan." if locale == "fr-CA" else "Your checklist will appear here when you build an action plan." }}</li></ul>
+              </div>
+            </div>
+          </details>
+
+          <details class="tool-disclosure" id="assistant-section">
+            <summary>{{ "Poser une question complémentaire" if locale == "fr-CA" else "Ask a follow-up question" }}</summary>
+            <div class="disclosure-content">
+              <p class="field-hint">{{ "L’assistant utilise votre fournisseur de modèle sélectionné. N’incluez aucun renseignement personnel. Les réponses doivent être vérifiées auprès des sources citées." if locale == "fr-CA" else "The assistant uses your selected model provider. Do not include personal details. Check answers against the cited sources." }}</p>
+              <form id="assistant-form">
+                <label for="assistant-question">{{ "Votre question" if locale == "fr-CA" else "Your question" }}</label>
+                <textarea id="assistant-question" rows="3" maxlength="1200" required></textarea>
+                <button class="primary-button" id="assistant-submit" type="submit">{{ "Poser la question" if locale == "fr-CA" else "Ask question" }}</button>
+              </form>
+              <div id="assistant-status" class="status-line" role="status" aria-live="polite"></div>
+              <div id="assistant-answer" class="assistant-answer" aria-live="polite"></div>
+            </div>
+          </details>
+
+          <div class="packet-action">
+            <button class="secondary-button" id="open-packet" type="button" data-i18n="preparePacket">Create a printable summary</button>
+            <p id="packet-status" class="status-line" role="status" aria-live="polite" aria-atomic="true"></p>
+          </div>
+        </section>
+      </section>
+
+      <section id="clarification-state" class="clarification-state" hidden aria-labelledby="clarification-title">
+        <h2 id="clarification-title" tabindex="-1" data-i18n="clarificationTitle">A quick question</h2>
+        <p id="clarification-text"></p>
+        <div id="clarification-options" class="clarification-options" role="group" aria-labelledby="clarification-title"></div>
+      </section>
+
+      <section id="no-source-state" class="no-source-state" hidden aria-labelledby="no-source-title">
+        <h2 id="no-source-title" tabindex="-1" data-i18n="noVerifiedTitle">We don't have a guide for this issue yet.</h2>
+        <p id="no-source-text" data-i18n="noVerifiedText">We do not yet have a reviewed guide for this issue.</p>
+        <a id="topic-resource" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
+      </section>
+
+    </section>
+
+    <section class="support-section" aria-labelledby="support-title">
+      <details class="tool-disclosure" id="legal-help">
+        <summary id="support-title" data-i18n="legalHelpTitle">Find free legal help</summary>
+        <div class="disclosure-content">
+          <p data-i18n="legalHelpDescription">Community legal clinics may offer free help. Check whether a clinic serves your area.</p>
+          <form id="clinic-form" class="clinic-form">
+            <div class="form-field">
+              <label for="clinic-search-mode">{{ "Rechercher par" if locale == "fr-CA" else "Search by" }}</label>
+              <select id="clinic-search-mode"><option value="postal">{{ "Préfixe postal" if locale == "fr-CA" else "Postal prefix" }}</option><option value="location">{{ "Ville, région ou nom de clinique" if locale == "fr-CA" else "City, region or clinic name" }}</option></select>
+              <div id="clinic-postal-wrap"><label for="clinic-postal-prefix" data-i18n="postalPrefix">First 3 characters of your postal code</label><input id="clinic-postal-prefix" type="text" inputmode="text" maxlength="3" pattern="[A-Za-z][0-9][A-Za-z]" autocomplete="postal-code" placeholder="M3J" aria-describedby="clinic-prefix-help"><p class="field-hint" id="clinic-prefix-help" data-i18n="clinicPrefixHint">Enter only these 3 characters, not your full postal code or address.</p></div>
+              <div id="clinic-location-wrap" hidden><label for="clinic-location-query">{{ "Ville, région ou nom de clinique" if locale == "fr-CA" else "City, region or clinic name" }}</label><input id="clinic-location-query" type="text" maxlength="80" autocomplete="off" placeholder="Ottawa" aria-describedby="clinic-location-help"><p class="field-hint" id="clinic-location-help">{{ "Entrez une ville ou un nom de clinique, pas votre adresse personnelle." if locale == "fr-CA" else "Enter a city or clinic name, not your home address." }}</p></div>
+            </div>
+            <button class="secondary-button" type="submit" data-i18n="findClinic">Find clinics</button>
+            <p class="status-line" id="clinic-status" role="status" aria-live="polite" aria-atomic="true" data-i18n="clinicNotContacted">No clinic search has been made.</p>
+            <div id="clinic-results" class="clinic-results" aria-live="polite"></div>
+          </form>
+        </div>
+      </details>
+    </section>
+
+    <details class="tool-disclosure agent-inspector" id="agent-inspector">
+      <summary>{{ "Inspecteur de spécification des agents" if locale == "fr-CA" else "Agent Spec Inspector" }}</summary>
+      <div class="disclosure-content">
+        <dl class="inspector-grid">
+          <div><dt>{{ "Réseau" if locale == "fr-CA" else "Network" }}</dt><dd id="inspector-network">{{ "Chargement…" if locale == "fr-CA" else "Loading…" }}</dd></div>
+          <div><dt>{{ "Fournisseur actif" if locale == "fr-CA" else "Active router" }}</dt><dd id="inspector-router">{{ "Non configuré" if locale == "fr-CA" else "Not configured" }}</dd></div>
+          <div><dt>{{ "Origines approuvées (session)" if locale == "fr-CA" else "Approved origins (session)" }}</dt><dd id="inspector-origins">{{ "Aucune" if locale == "fr-CA" else "None" }}</dd></div>
+        </dl>
+        <h3>{{ "Activité" if locale == "fr-CA" else "Execution activity" }}</h3>
+        <ul id="inspector-log"><li>{{ "Aucune activité." if locale == "fr-CA" else "No activity yet." }}</li></ul>
+        <button class="secondary-button" id="clear-peer-approvals" type="button">{{ "Effacer les approbations de cette session" if locale == "fr-CA" else "Clear this session's peer approvals" }}</button>
+      </div>
+    </details>
+  </main>
+
+  <dialog class="dialog" id="assistant-dialog" aria-labelledby="assistant-settings-title">
+    <div class="dialog-header">
+      <h2 id="assistant-settings-title">{{ "Paramètres de l’assistant" if locale == "fr-CA" else "Assistant settings" }}</h2>
+      <button class="text-button" type="button" data-close-dialog="assistant-dialog" data-i18n="close">Close</button>
+    </div>
+    <div class="dialog-body">
+      <p>{{ "L’inférence est facultative. Configurez un routeur compatible OpenAI, ou un serveur Ollama local. La clé est stockée dans le stockage local de ce site et n’est envoyée qu’au routeur choisi." if locale == "fr-CA" else "Inference is optional. Configure an OpenAI-compatible router or a local Ollama server. The key is stored in this site's local storage and is sent only to the selected router." }}</p>
+      <form id="inference-form" class="form-stack">
+        <label for="inference-provider">{{ "Fournisseur" if locale == "fr-CA" else "Provider" }}</label>
+        <select id="inference-provider">
+          <option value="openai">OpenAI</option><option value="openrouter">OpenRouter</option><option value="otari">Otari</option><option value="ollama">Ollama (local)</option><option value="custom">{{ "Routeur compatible personnalisé" if locale == "fr-CA" else "Custom OpenAI-compatible router" }}</option>
+        </select>
+        <label for="inference-endpoint">{{ "URL de base du routeur" if locale == "fr-CA" else "Router base URL" }}</label>
+        <input id="inference-endpoint" type="url" maxlength="1000" placeholder="https://provider.example/v1" required>
+        <label for="inference-model">{{ "Nom du modèle" if locale == "fr-CA" else "Model name" }}</label>
+        <input id="inference-model" type="text" maxlength="160" required>
+        <label for="inference-key">{{ "Clé API" if locale == "fr-CA" else "API key" }}</label>
+        <input id="inference-key" type="password" autocomplete="new-password" maxlength="4096">
+        <p class="field-hint">{{ "La clé n’est jamais ajoutée aux URL, instructions, outils, journaux ou demandes aux sites partenaires. Le JavaScript de cette origine peut toutefois y accéder; évitez les scripts tiers inutiles." if locale == "fr-CA" else "The key is never placed in URLs, instructions, tools, logs or peer-site requests. JavaScript on this origin can still access it; avoid unnecessary third-party scripts." }}</p>
+        <div class="dialog-actions inline-actions">
+          <button class="primary-button" id="save-inference" type="submit">{{ "Enregistrer le routeur" if locale == "fr-CA" else "Save router" }}</button>
+          <button class="secondary-button" id="clear-inference" type="button">{{ "Supprimer le profil et la clé" if locale == "fr-CA" else "Delete profile and key" }}</button>
+        </div>
+        <p id="inference-status" class="status-line" role="status" aria-live="polite"></p>
+      </form>
+      <details class="tool-disclosure mcp-auth-settings">
+        <summary>{{ "Connexion facultative à un service MCP protégé" if locale == "fr-CA" else "Optional protected MCP connection" }}</summary>
+        <div class="disclosure-content">
+          <p class="field-hint">{{ "Les justificatifs MCP sont liés à une seule URL de service et ne sont jamais transmis au routeur de modèle ou à un autre site." if locale == "fr-CA" else "MCP credentials are scoped to one server URL and are never sent to the model router or another site." }}</p>
+          <label for="mcp-server-url">{{ "URL du serveur MCP" if locale == "fr-CA" else "MCP server URL" }}</label><input id="mcp-server-url" type="url" placeholder="https://example.org/mcp">
+          <label for="mcp-bearer-token">{{ "Jeton Bearer (facultatif)" if locale == "fr-CA" else "Bearer token (optional)" }}</label><input id="mcp-bearer-token" type="password" autocomplete="new-password">
+          <div class="inline-actions"><button class="secondary-button" id="save-mcp-token" type="button">{{ "Enregistrer le jeton" if locale == "fr-CA" else "Save token" }}</button><button class="text-button" id="remove-mcp-token" type="button">{{ "Supprimer le justificatif" if locale == "fr-CA" else "Remove credential" }}</button></div>
+          <div class="form-stack oauth-fields">
+            <h3>OAuth 2.0 / PKCE</h3>
+            <label for="mcp-auth-url">{{ "URL d’autorisation HTTPS" if locale == "fr-CA" else "HTTPS authorization URL" }}</label><input id="mcp-auth-url" type="url">
+            <label for="mcp-token-url">{{ "URL du jeton HTTPS" if locale == "fr-CA" else "HTTPS token URL" }}</label><input id="mcp-token-url" type="url">
+            <label for="mcp-client-id">{{ "Identifiant du client public" if locale == "fr-CA" else "Public client ID" }}</label><input id="mcp-client-id" type="text">
+            <label for="mcp-scopes">{{ "Portées (facultatif)" if locale == "fr-CA" else "Scopes (optional)" }}</label><input id="mcp-scopes" type="text">
+            <button class="secondary-button" id="connect-mcp-oauth" type="button">{{ "Se connecter avec OAuth" if locale == "fr-CA" else "Connect with OAuth" }}</button>
+          </div>
+          <p id="mcp-auth-status" class="status-line" role="status" aria-live="polite"></p>
+          <h3>{{ "Connexions enregistrées" if locale == "fr-CA" else "Saved connections" }}</h3>
+          <ul id="mcp-connection-list" class="connection-list"><li>{{ "Aucun justificatif enregistré." if locale == "fr-CA" else "No saved credentials." }}</li></ul>
+        </div>
+      </details>
+      <details class="tool-disclosure peer-link-settings">
+        <summary>{{ "Gérer le lien du répertoire des cliniques" if locale == "fr-CA" else "Manage clinic-directory peer link" }}</summary>
+        <div class="disclosure-content">
+          <p class="field-hint">{{ "Vous pouvez remplacer le site partenaire publié par un autre service de répertoire compatible. Le premier contact avec une nouvelle origine exige toujours votre approbation. Ce réglage est conservé dans ce navigateur." if locale == "fr-CA" else "You can replace the published peer with another compatible directory service. First contact with a new origin still requires your approval. This setting is stored in this browser." }}</p>
+          <label for="peer-link-url">{{ "URL du réseau clinic_finder" if locale == "fr-CA" else "clinic_finder network URL" }}</label>
+          <input id="peer-link-url" type="url" maxlength="1000" placeholder="https://directory.example/agents/clinic_finder">
+          <div class="inline-actions"><button class="secondary-button" id="save-peer-link" type="button">{{ "Enregistrer le lien" if locale == "fr-CA" else "Save peer link" }}</button><button class="text-button" id="reset-peer-link" type="button">{{ "Rétablir le lien publié" if locale == "fr-CA" else "Restore published link" }}</button></div>
+          <p id="peer-link-status" class="status-line" role="status" aria-live="polite"></p>
+        </div>
+      </details>
+    </div>
+    <div class="dialog-actions"><button class="secondary-button" type="button" data-close-dialog="assistant-dialog" data-i18n="close">Close</button></div>
+  </dialog>
+
+  <dialog class="dialog" id="peer-consent-dialog" aria-labelledby="peer-consent-title">
+    <div class="dialog-header"><h2 id="peer-consent-title">{{ "Autoriser le contact avec un site partenaire?" if locale == "fr-CA" else "Approve contact with a peer site?" }}</h2><button class="text-button" type="button" data-close-dialog="peer-consent-dialog" data-i18n="close">Close</button></div>
+    <div class="dialog-body"><p id="peer-consent-origin"></p><p id="peer-consent-purpose"></p><p class="field-hint">{{ "L’approbation est mémorisée pour cette origine pendant cette session seulement. Aucune clé de modèle ni donnée privée n’est transmise." if locale == "fr-CA" else "Approval is remembered for this origin for this session only. No model key or private intake data is sent." }}</p></div>
+    <div class="dialog-actions"><button class="secondary-button" id="peer-consent-deny" type="button">{{ "Refuser" if locale == "fr-CA" else "Decline" }}</button><button class="primary-button" id="peer-consent-approve" type="button">{{ "Autoriser cette origine" if locale == "fr-CA" else "Approve this origin" }}</button></div>
+  </dialog>
+
+  <dialog class="dialog" id="action-confirm-dialog" aria-labelledby="action-confirm-title">
+    <div class="dialog-header"><h2 id="action-confirm-title">{{ "Confirmer cette action" if locale == "fr-CA" else "Confirm this action" }}</h2><button class="text-button" type="button" data-close-dialog="action-confirm-dialog" data-i18n="close">Close</button></div>
+    <div class="dialog-body"><p id="action-confirm-description"></p><pre id="action-confirm-arguments"></pre></div>
+    <div class="dialog-actions"><button class="secondary-button" id="action-confirm-deny" type="button">{{ "Annuler" if locale == "fr-CA" else "Cancel" }}</button><button class="primary-button" id="action-confirm-approve" type="button">{{ "Confirmer" if locale == "fr-CA" else "Confirm" }}</button></div>
+  </dialog>
+
+  <dialog class="dialog" id="access-dialog" aria-labelledby="access-title" aria-describedby="access-intro">
+    <div class="dialog-header">
+      <h2 id="access-title" data-i18n="accessTitle">Display settings</h2>
+      <button class="text-button" type="button" data-close-dialog="access-dialog" data-i18n="close">Close</button>
+    </div>
+    <div class="dialog-body">
+      <p id="access-intro" data-i18n="accessIntro">Choose settings that make this page easier to read.</p>
+      <div class="setting-group">
+        <h3 data-i18n="textSizeLabel">Text size</h3>
+        <div class="text-size-control" role="group" aria-label="Text size" data-i18n-aria="textSizeLabel">
+          <button type="button" data-scale="small" aria-pressed="false" data-i18n="small">Small</button>
+          <button type="button" data-scale="medium" aria-pressed="true" data-i18n="medium">Medium</button>
+          <button type="button" data-scale="large" aria-pressed="false" data-i18n="large">Large</button>
+        </div>
+      </div>
+      <div class="setting-group">
+        <h3 data-i18n="appearanceTitle">Appearance</h3>
+        <button class="secondary-button" id="theme-toggle" type="button" aria-pressed="false" data-i18n="darkMode">Use dark colours</button>
+        <label class="setting-check" for="high-contrast"><input id="high-contrast" type="checkbox"><span data-i18n="highContrast">Increase contrast</span></label>
+      </div>
+      <div class="setting-group">
+        <h3 data-i18n="readingTitle">Reading preferences</h3>
+        <label class="setting-check" for="spacing"><input id="spacing" type="checkbox"><span data-i18n="increaseSpacing">Increase line spacing</span></label>
+        <label class="setting-check" for="underline"><input id="underline" type="checkbox"><span data-i18n="underlineLinks">Always underline links</span></label>
+        <label class="setting-check" for="motion"><input id="motion" type="checkbox"><span data-i18n="reduceMotion">Reduce motion</span></label>
+      </div>
+      <div class="dialog-actions">
+        <button class="secondary-button" id="reset-access" type="button" data-i18n="resetSettings">Reset</button>
+        <button class="primary-button" id="close-access" type="button" data-i18n="done">Done</button>
+      </div>
+      <p class="field-hint" data-i18n="accessSaved">These settings are saved on this device.</p>
+    </div>
+  </dialog>
+
+  <dialog class="dialog" id="clinic-dialog" aria-labelledby="clinic-dialog-title" aria-describedby="clinic-consent-intro">
+    <div class="dialog-header">
+      <h2 id="clinic-dialog-title" data-i18n="clinicConsentTitle">Review the clinic search</h2>
+      <button class="text-button" type="button" data-close-dialog="clinic-dialog" data-i18n="close">Close</button>
+    </div>
+    <div class="dialog-body">
+      <p id="clinic-consent-intro" data-i18n="clinicConsentIntro">Nothing is sent until you approve.</p>
+      <div class="consent-box">
+        <strong data-i18n="destinationLabel">Where the search goes</strong><p id="clinic-origin"></p>
+        <strong data-i18n="requestLabel">What will be sent</strong><pre id="clinic-request"></pre>
+      </div>
+      <div class="consent-columns">
+        <div><h3 data-i18n="sharedTitle">Information sent</h3><ul><li data-i18n="sharedPrefix">First 3 characters of your postal code</li><li id="clinic-shared-topic" data-i18n="sharedTopic">Housing</li><li data-i18n="sharedLanguage">Your language</li></ul></div>
+        <div><h3 data-i18n="notSharedTitle">Information not sent</h3><ul><li data-i18n="notSharedName">Your name or full address</li><li data-i18n="notSharedNarrative">Your description or documents</li><li data-i18n="notSharedPrivate">Other personal details</li></ul></div>
+      </div>
+      <p class="field-hint" data-i18n="clinicDeclineNote">Close this window to cancel.</p>
+    </div>
+    <div class="dialog-actions">
+      <button class="secondary-button" type="button" data-close-dialog="clinic-dialog" data-i18n="cancel">Cancel</button>
+      <button class="primary-button" id="approve-clinic" type="button" data-i18n="approveLookup">Continue</button>
+    </div>
+  </dialog>
+
+  <dialog class="dialog" id="referral-dialog" aria-labelledby="referral-title">
+    <div class="dialog-header"><h2 id="referral-title">{{ "Demander une orientation vers la clinique" if locale == "fr-CA" else "Request a clinic referral" }}</h2><button class="text-button" type="button" data-close-dialog="referral-dialog" data-i18n="close">Close</button></div>
+    <form id="referral-form" class="form-stack">
+      <div class="dialog-body">
+        <p id="referral-recipient" class="field-hint"></p>
+        <p class="field-hint">{{ "Seuls vos coordonnées et un bref résumé seront transmis. Vos notes privées, documents, adresse et renseignements financiers ne seront pas envoyés." if locale == "fr-CA" else "Only your contact details and a short summary will be sent. Your private notes, documents, address and financial details will not be sent." }}</p>
+        <label for="referral-full-name">{{ "Nom complet" if locale == "fr-CA" else "Full name" }}</label><input id="referral-full-name" type="text" maxlength="160" required autocomplete="name">
+        <label for="referral-email">{{ "Courriel" if locale == "fr-CA" else "Email" }}</label><input id="referral-email" type="email" maxlength="254" autocomplete="email">
+        <label for="referral-phone">{{ "Téléphone" if locale == "fr-CA" else "Phone" }}</label><input id="referral-phone" type="tel" maxlength="40" autocomplete="tel">
+        <label for="referral-contact-method">{{ "Méthode de contact préférée" if locale == "fr-CA" else "Preferred contact method" }}</label><select id="referral-contact-method"><option value="email">Email</option><option value="phone">{{ "Téléphone" if locale == "fr-CA" else "Phone" }}</option></select>
+        <label for="referral-summary">{{ "Bref résumé de votre problème" if locale == "fr-CA" else "Brief summary of your issue" }}</label><textarea id="referral-summary" rows="4" maxlength="1800" required></textarea>
+        <label class="setting-check" for="referral-consent"><input id="referral-consent" type="checkbox" required><span>{{ "J’accepte que ces renseignements soient transmis à la clinique indiquée afin qu’elle puisse me contacter au sujet de ma demande." if locale == "fr-CA" else "I agree that this information may be sent to the selected clinic so it can contact me about my request." }}</span></label>
+        <p class="field-hint">{{ "La transmission n’est disponible que si la clinique a configuré une interface sécurisée. Un reçu sera affiché seulement après confirmation du service destinataire." if locale == "fr-CA" else "Submission is available only when the clinic has configured a secure intake interface. A receipt is shown only after the receiving service confirms acceptance." }}</p>
+        <p id="referral-status" class="status-line" role="status" aria-live="polite"></p>
+      </div>
+      <div class="dialog-actions"><button class="secondary-button" type="button" data-close-dialog="referral-dialog" data-i18n="cancel">Cancel</button><button class="primary-button" id="submit-referral" type="submit">{{ "Envoyer la demande" if locale == "fr-CA" else "Send referral request" }}</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="packet-dialog" aria-labelledby="packet-dialog-title" aria-describedby="packet-confirm-intro">
+    <div class="dialog-header">
+      <h2 id="packet-dialog-title" data-i18n="packetConfirmTitle">Make a printable summary</h2>
+      <button class="text-button" type="button" data-close-dialog="packet-dialog" data-i18n="close">Close</button>
+    </div>
+    <div class="dialog-body">
+      <p id="packet-confirm-intro" data-i18n="packetConfirmIntro">The summary is created on this device. It is not sent to a clinic.</p>
+      <ul><li data-i18n="packetIncludesPathway">The information shown on this page</li><li data-i18n="packetIncludesChecklist">The items you checked</li><li data-i18n="packetIncludesSources">Links to the sources</li></ul>
+      <p data-i18n="packetExcludes">Your search text and personal details are not included.</p>
+      <label class="setting-check packet-private-choice" for="packet-include-private"><input id="packet-include-private" type="checkbox"><span>{{ "Inclure les renseignements privés saisis ci-dessus dans le document imprimé. Ils ne seront pas transmis à un serveur." if locale == "fr-CA" else "Include the private details entered above in the printed document. They will not be sent to a server." }}</span></label>
+      <p class="field-hint">{{ "Le document s’ouvrira dans un nouvel onglet. Choisissez Enregistrer au format PDF dans la boîte d’impression." if locale == "fr-CA" else "The document opens in a new tab. Choose Save as PDF in the browser print dialog." }}</p>
+    </div>
+    <div class="dialog-actions">
+      <button class="secondary-button" type="button" data-close-dialog="packet-dialog" data-i18n="cancel">Cancel</button>
+      <button class="primary-button" id="create-packet" type="button" data-i18n="createPacket">Create summary</button>
+    </div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="{{ locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{{ title }} — Law Guide Ontario</title>
+  <style>
+    :root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172b3a;background:#fff;font-size:16px;line-height:1.6}
+    body{max-width:56rem;margin:2rem auto;padding:0 1.25rem}
+    h1,h2{line-height:1.2;color:#064b70}h1{font-size:1.9rem}h2{font-size:1.2rem;margin-top:1.8rem}
+    a{color:#075c8e;text-decoration:underline;overflow-wrap:anywhere}li{margin:.45rem 0}
+    .notice{margin:1rem 0 1.5rem;padding:.8rem 1rem;border-left:4px solid #08679f;background:#edf5fa}
+    a:focus-visible{outline:3px solid #f0b429;outline-offset:3px}
+    @media print{body{margin:0 auto}}
+  </style>
+</head>
+<body>
+  <h1>{{ title }}</h1>
+  <p>{{ today }}</p>
+  <p class="notice">{{ disclaimer }}</p>
+  <h2>{{ pathway_title }}</h2>
+  <h2>{{ summary_label }}</h2>
+  <p>{{ summary }}</p>
+  <h2>{{ checklist_label }}</h2>
+  {% if checklist %}<ul>{% for item in checklist %}<li>{{ item }}</li>{% endfor %}</ul>{% else %}<p>—</p>{% endif %}
+  <h2>{{ sources_label }}</h2>
+  {% if sources %}<ul>{% for source in sources %}<li><a href="{{ source.url }}" rel="noreferrer">{{ source.title }}</a> — {{ source.publisher }}</li>{% endfor %}</ul>{% else %}<p>—</p>{% endif %}
+</body>
+</html>

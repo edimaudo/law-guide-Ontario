@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "site": {
+    "name": "Ontario Community Legal Clinic Directory",
+    "description": "A public directory of Ontario community and specialty legal clinics."
+  },
+  "networks": [
+    {
+      "name": "clinic_finder",
+      "front_man": "clinic_finder_front_man",
+      "hocon": "clinic_finder.network.json"
+    }
+  ],
+  "peer_policy": {
+    "allow_origins": []
+  },
+  "capabilities": {
+    "mcp": [
+      "mcp"
+    ]
+  },
+  "publisher": {
+    "source": "https://www.cleo.on.ca/en/publications/ontario/all",
+    "source_version": "March 2026"
+  }
+}
