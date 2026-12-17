@@ -158,6 +158,10 @@ def test_browser_runtime_validates_published_assets_and_rejects_unsafe_network_s
             manifest: runtime.validateManifest(manifest),
             links: runtime.validateLinks(links, 'http://127.0.0.1:8000/'),
             network: runtime.validateNetwork(network, entry, linksForNetwork),
+            localPeerManifestOnProduction: runtime.validateManifest({ ...manifest, peer_policy: { allow_origins: ['http://127.0.0.1:8001'] } }, 'https://lawguide.example/'),
+            localPeerManifestOnDevelopment: runtime.validateManifest({ ...manifest, peer_policy: { allow_origins: ['http://127.0.0.1:8001'] } }, 'http://127.0.0.1:8000/'),
+            localPeerLinkOnProduction: runtime.validateLinks({ version: 1, networks: { ontario_justice: { clinic_directory: 'http://127.0.0.1:8001/agents/clinic_finder' } } }, 'https://lawguide.example/'),
+            localPeerLinkOnDevelopment: runtime.validateLinks({ version: 1, networks: { ontario_justice: { clinic_directory: 'http://127.0.0.1:8001/agents/clinic_finder' } } }, 'http://127.0.0.1:8000/'),
             piiEmail: runtime.containsPII('resident@example.ca'),
             piiStreet: runtime.containsPII('12 King Street West'),
             postalPrefixOnly: runtime.containsPII('M3J'),
@@ -193,6 +197,10 @@ def test_browser_runtime_validates_published_assets_and_rejects_unsafe_network_s
     assert result["manifest"] == []
     assert result["links"] == []
     assert result["network"] == []
+    assert any("HTTPS" in error for error in result["localPeerManifestOnProduction"])
+    assert result["localPeerManifestOnDevelopment"] == []
+    assert any("HTTPS" in error for error in result["localPeerLinkOnProduction"])
+    assert result["localPeerLinkOnDevelopment"] == []
     assert result["piiEmail"] is True
     assert result["piiStreet"] is True
     assert result["postalPrefixOnly"] is False

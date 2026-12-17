@@ -57,12 +57,28 @@ def _install_actual_app(page, locale: str, main_client: TestClient, peer_client:
       window.__apiResponses = [];
       window.__peerRequests = [];
       window.__modelRequests = [];
+      window.__redirectedFetches = [];
       let modelRequestNumber = 0;
       const mockScenario = {json.dumps(mock_scenario)};
       const nativeFetch = window.fetch.bind(window);
       window.fetch = async (input, init = {{}}) => {{
         const url = typeof input === 'string' ? input : input.url;
         const target = new URL(url, window.LawGuideAgentRuntimeConfig.baseUrl);
+        if ((mockScenario === 'peer-redirect' || mockScenario === 'peer-redirect-cors-deny') && target.origin === 'https://peer.example' && target.pathname.endsWith('/clinic_finder.network.json')) {{
+          // The browser harness cannot intercept Chromium's automatic second request after a 302.
+          // Fetch the final CORS-enabled artifact with native Fetch and expose its final response URL,
+          // matching the response shape produced by browser redirect following.
+          const finalUrl = 'https://cdn.example/agent-networks/clinic_finder.network.json';
+          window.__redirectedFetches.push({{from: target.href, to: finalUrl}});
+          const redirectedResponse = await nativeFetch(finalUrl, {{ ...init, redirect: 'follow' }});
+          if (mockScenario === 'peer-redirect-cors-deny') {{
+            // Playwright route.fulfill bypasses Chromium's CORS enforcement; explicitly model the
+            // TypeError a browser Fetch exposes when a real CDN response fails its CORS check.
+            throw new TypeError('Failed to fetch: redirected artifact blocked by CORS.');
+          }}
+          Object.defineProperty(redirectedResponse, 'url', {{ configurable: true, value: finalUrl }});
+          return redirectedResponse;
+        }}
         const isModelOrigin = target.origin === "https://model.example";
         const isAppOrigin = target.origin === {json.dumps(main_origin)} || target.origin === {json.dumps(peer_origin)};
         const method = (init.method || 'GET').toUpperCase();
@@ -90,6 +106,10 @@ def _install_actual_app(page, locale: str, main_client: TestClient, peer_client:
             answer = callNumber === 0
               ? toolCall('clinic_directory', {{postal_prefix:'M3J',legal_topic:'housing',locale:'en-CA'}}, 'root-clinic-call')
               : {{choices:[{{delta:{{content:'The clinic directory was not contacted because you declined the request.'}}}}]}};
+          }} else if (mockScenario === 'peer-redirect' || mockScenario === 'peer-redirect-cors-deny') {{
+            answer = callNumber === 0
+              ? toolCall('clinic_directory', {{legal_topic:'housing',locale:'en-CA'}}, 'root-clinic-call')
+              : {{choices:[{{delta:{{content:'The peer network definition was loaded from its redirected CDN location and executed in this browser.'}}}}]}};
           }} else if (mockScenario === 'packet') {{
             const packetAnswers = [
               toolCall('intake_packet_builder', {{pathway_title:'N12 notice review',required_docs:['Copy of the N12 notice'],next_steps:['Check the reason and dates on the notice'],locale:'en-CA'}}, 'root-packet-call'),
@@ -537,6 +557,130 @@ def test_agentic_web_runtime_byok_peer_consent_and_mcp(live_services):
         assert "peer_network_loaded" in log_text
         assert "mcp_discovered" in log_text
         assert "browser-test-secret" not in log_text
+        assert not page_errors, page_errors
+        browser.close()
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("cdn_cors_allowed", [True, False], ids=["cors-allowed", "cors-denied"])
+def test_peer_network_definition_follows_cross_origin_redirect_per_mvp(live_services, cdn_cors_allowed):
+    """Exercise peer artifact redirect handling and CORS on the final CDN response in Chromium."""
+    configured_browser = os.getenv("CHROMIUM_PATH")
+    if not configured_browser and Path("/usr/bin/chromium").is_file():
+        configured_browser = "/usr/bin/chromium"
+
+    main_origin = live_services["main"].rstrip("/")
+    # The published peer points at this origin. The CDN is intentionally a second origin.
+    peer_origin = "https://peer.example"
+    cdn_url = "https://cdn.example/agent-networks/clinic_finder.network.json"
+    os.environ["CLINIC_FINDER_URL"] = peer_origin
+    main_client = TestClient(main_app, base_url=main_origin)
+    unused_peer_client = TestClient(clinic_app, base_url=live_services["peer"])
+
+    peer_manifest = {
+        "version": 1,
+        "site": {"name": "Redirect test peer", "description": "Browser redirect integration fixture."},
+        "networks": [{"name": "clinic_finder", "front_man": "clinic_finder_front_man", "hocon": "clinic_finder.network.json"}],
+        "peer_policy": {"allow_origins": []},
+    }
+    peer_network = {
+        "metadata": {"description": "A minimal peer agent network served from a redirected CDN URL."},
+        "max_steps": 5,
+        "max_execution_seconds": 20,
+        "tools": [{
+            "name": "clinic_finder_front_man",
+            "function": {
+                "description": "Responds to a clinic directory request.",
+                "parameters": {"type": "object", "properties": {"legal_topic": {"type": "string", "enum": ["housing"]}, "locale": {"type": "string", "enum": ["en-CA"]}}, "required": ["legal_topic", "locale"], "additionalProperties": False},
+            },
+            "instructions": "Answer the directory request using the available published information.",
+            "tools": [],
+            "allow": {
+                "to_downstream": {"sly_data": []},
+                "from_downstream": {"sly_data": []},
+                "to_upstream": {"sly_data": []},
+                "to_tracing": {"sly_data": []},
+            },
+        }],
+        "sly_data_schema": {"type": "object", "properties": {}, "additionalProperties": False},
+    }
+    fetched_urls: list[str] = []
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True, executable_path=configured_browser)
+        page = browser.new_page(viewport={"width": 1440, "height": 1000})
+        page.set_default_timeout(7000)
+        page_errors: list[str] = []
+        page.on("pageerror", lambda error: page_errors.append(str(error)))
+
+        def peer_route(route):
+            url = route.request.url
+            fetched_urls.append(url)
+            if url.endswith("/agents/agent-manifest.json"):
+                route.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}, body=json.dumps(peer_manifest))
+            elif url.endswith("/agents/clinic_finder.network.json"):
+                route.fulfill(status=500, headers={"Access-Control-Allow-Origin": "*"}, body="The browser test bridge should resolve the redirect before this request.")
+            else:
+                route.fulfill(status=404, headers={"Access-Control-Allow-Origin": "*"}, body="not found")
+
+        def cdn_route(route):
+            fetched_urls.append(route.request.url)
+            headers = {"Cache-Control": "no-store"}
+            if cdn_cors_allowed:
+                headers["Access-Control-Allow-Origin"] = "*"
+            route.fulfill(status=200, content_type="application/json", headers=headers, body=json.dumps(peer_network))
+
+        page.route("https://peer.example/**", peer_route)
+        page.route("https://cdn.example/**", cdn_route)
+        # The peer manifest is fetched from the peer origin. The bridge emulates the final Response.url
+        # and runs a native fetch to the CDN fixture; Playwright route.fulfill bypasses browser CORS enforcement.
+        scenario = "peer-redirect" if cdn_cors_allowed else "peer-redirect-cors-deny"
+        _install_actual_app(page, "en-CA", main_client, unused_peer_client, main_origin, live_services["peer"], mock_model=True, mock_scenario=scenario)
+        page.wait_for_function("() => document.querySelector('#inspector-network').textContent.includes('browser-executed Ontario')")
+
+        page.locator("#assistant-open").click()
+        page.locator("#inference-provider").select_option("custom")
+        page.locator("#inference-endpoint").fill("https://model.example/v1")
+        page.locator("#inference-model").fill("browser-test-model")
+        page.locator("#inference-key").fill("redirect-test-secret")
+        page.locator("#save-inference").click()
+        page.locator("#assistant-dialog [data-close-dialog=assistant-dialog]").first.click()
+        page.locator("#search-input").fill("My landlord says a family member wants to move in.")
+        page.locator("#search-form button[type=submit]").click()
+        page.locator("#pathway-content").wait_for(state="visible")
+        for _ in range(3):
+            page.locator("#step-next").click()
+        page.locator("#assistant-section > summary").click()
+        page.locator("#assistant-question").fill("Use the clinic directory peer network to explain available directory information.")
+        page.locator("#assistant-form button[type=submit]").click()
+
+        page.locator("#peer-consent-dialog").wait_for(state="visible")
+        assert peer_origin in page.locator("#peer-consent-origin").inner_text()
+        assert fetched_urls == []
+        page.locator("#peer-consent-approve").click()
+        if cdn_cors_allowed:
+            try:
+                page.wait_for_function("() => document.querySelector('#assistant-answer').textContent.includes('redirected CDN location')")
+            except Exception as error:
+                raise AssertionError({"status": page.locator("#assistant-status").inner_text(), "answer": page.locator("#assistant-answer").inner_text(), "fetched_urls": fetched_urls, "model_requests": page.evaluate("window.__modelRequests"), "page_errors": page_errors, "redirected_fetches": page.evaluate("window.__redirectedFetches"), "log": page.locator("#inspector-log").inner_text() if page.locator("#inspector-log").count() else "no inspector"}) from error
+        else:
+            page.wait_for_function("() => document.querySelector('#assistant-status').textContent !== 'Working on your question…'")
+            assert page.locator("#assistant-answer").inner_text() == ""
+            assert "fetch" in page.locator("#assistant-status").inner_text().lower() or "network" in page.locator("#assistant-status").inner_text().lower()
+
+        assert f"{peer_origin}/agents/agent-manifest.json" in fetched_urls
+        assert cdn_url in fetched_urls
+        assert page.evaluate("window.__redirectedFetches") == [{"from": f"{peer_origin}/agents/clinic_finder.network.json", "to": cdn_url}]
+        page.locator("#agent-inspector > summary").click()
+        log_text = page.locator("#inspector-log").inner_text()
+        if cdn_cors_allowed:
+            assert "published_resource_redirect" in log_text
+            assert "cdn.example" in log_text
+            assert "peer_network_loaded" in log_text
+            assert "definition_origin" in log_text
+        else:
+            assert "peer_network_loaded" not in log_text
+            assert "request_failed" in log_text
         assert not page_errors, page_errors
         browser.close()
 

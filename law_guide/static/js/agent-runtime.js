@@ -26,6 +26,17 @@
   };
 
   const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+  const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+  const isLoopbackHost = (hostname) => LOOPBACK_HOSTS.has(String(hostname || '').toLowerCase());
+  function isLocalDevelopmentBase(value) {
+    try {
+      const base = new URL(value);
+      return base.protocol === 'http:' && isLoopbackHost(base.hostname);
+    } catch (_) { return false; }
+  }
+  function permitsHttpUrl(url, baseUrl) {
+    return url.protocol === 'https:' || (url.protocol === 'http:' && isLoopbackHost(url.hostname) && isLocalDevelopmentBase(baseUrl));
+  }
   const cleanText = (value, max = 1200) => String(value ?? '').trim().slice(0, max);
   const safeJson = (value, max = MAX_RESPONSE_CHARS) => {
     const encoded = JSON.stringify(value);
@@ -112,7 +123,7 @@
     return errors;
   }
 
-  function validateManifest(value) {
+  function validateManifest(value, baseUrl = null) {
     const errors = [];
     if (!isObject(value) || !Array.isArray(value.networks) || !isObject(value.peer_policy)) return ['The agent manifest is malformed.'];
     const names = new Set();
@@ -126,7 +137,7 @@
     }
     const origins = value.peer_policy.allow_origins;
     if (!Array.isArray(origins) || origins.some((origin) => {
-      try { const url = new URL(origin); return url.origin !== origin || (url.protocol !== 'https:' && !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)); }
+      try { const url = new URL(origin); return url.origin !== origin || !permitsHttpUrl(url, baseUrl || 'http://localhost/'); }
       catch (_) { return true; }
     })) errors.push('peer_policy.allow_origins must contain exact HTTPS origins (or local development origins).');
     return errors;
@@ -141,7 +152,7 @@
         if (!/^[A-Za-z0-9_-]+$/.test(linkName) || typeof target !== 'string') { errors.push(`Invalid peer link ${networkName}.${linkName}.`); continue; }
         try {
           const url = new URL(target, baseUrl);
-          if (url.username || url.password || url.search || url.hash || !['http:', 'https:'].includes(url.protocol) || (url.protocol !== 'https:' && !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname))) errors.push(`Peer link ${networkName}.${linkName} is not a permitted HTTP(S) URL.`);
+          if (url.username || url.password || url.search || url.hash || !permitsHttpUrl(url, baseUrl)) errors.push(`Peer link ${networkName}.${linkName} is not a permitted HTTPS URL (HTTP is allowed only for loopback local development).`);
         } catch (_) { errors.push(`Peer link ${networkName}.${linkName} is not a valid URL.`); }
       }
     }
@@ -535,15 +546,38 @@
         global.clearTimeout(timeout);
       }
     }
-    async function loadJson(url, purpose, { external = false, budget = null } = {}) {
+    function validateResolvedResourceUrl(value, originalOrigin, allowCrossOriginRedirect) {
+      let resolved;
+      try { resolved = new URL(value); } catch (_) { throw new Error('The published agent resource resolved to an invalid URL.'); }
+      if (!permitsHttpUrl(resolved, runtimeBaseUrl.href) || resolved.username || resolved.password) {
+        throw new Error('The published agent resource redirected to a URL that is not permitted.');
+      }
+      if (!allowCrossOriginRedirect && resolved.origin !== originalOrigin) {
+        throw new Error('A first-party agent resource redirected outside this site. The runtime stopped before accepting the resource.');
+      }
+      return resolved;
+    }
+    async function loadJson(url, purpose, { external = false, budget = null, withMetadata = false } = {}) {
       const parsed = new URL(url, runtimeBaseUrl);
-      const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(parsed.hostname);
-      if (!['http:', 'https:'].includes(parsed.protocol) || (parsed.protocol !== 'https:' && !isLocal) || parsed.username || parsed.password || parsed.search || parsed.hash) throw new Error('Published agent resources must use a public HTTP(S) URL without embedded credentials or query parameters.');
+      if (!permitsHttpUrl(parsed, runtimeBaseUrl.href) || parsed.username || parsed.password || parsed.search || parsed.hash) throw new Error('Published agent resources must start from HTTPS (HTTP is allowed only for loopback local development) without embedded credentials or query parameters.');
       if (external) await ensurePeerConsent(parsed.origin, purpose, parsed.href);
-      const fetched = await fetchBounded(parsed.href, { method: 'GET', credentials: 'omit', cache: 'no-store', redirect: 'error', headers: { 'Accept': 'application/json' } }, budget, 'The published agent resource request');
+      // MVP 0.3 explicitly uses normal browser Fetch redirect handling for peer network definitions.
+      // Cross-origin redirects are accepted only when the browser's CORS checks succeed. MCP and
+      // credential-bearing requests keep redirect: 'error' so authorization cannot be forwarded.
+      const fetched = await fetchBounded(parsed.href, { method: 'GET', credentials: 'omit', cache: 'no-store', redirect: external ? 'follow' : 'error', headers: { 'Accept': 'application/json' } }, budget, 'The published agent resource request');
       if (!fetched.response.ok) throw new Error(`The published agent resource could not be loaded (${fetched.response.status}).`);
-      if (fetched.response.url && new URL(fetched.response.url).origin !== parsed.origin) throw new Error('The resource redirected to a different origin. The runtime stopped before accepting the redirected resource.');
-      try { return JSON.parse(fetched.bodyText); } catch (_) { throw new Error('The published agent resource did not return valid JSON.'); }
+      const finalUrl = validateResolvedResourceUrl(fetched.response.url || parsed.href, parsed.origin, external);
+      if (finalUrl.href !== parsed.href) {
+        log('published_resource_redirect', {
+          from_origin: parsed.origin,
+          to_origin: finalUrl.origin,
+          cross_origin: finalUrl.origin !== parsed.origin,
+          cors_enforced_by_browser: true
+        });
+      }
+      let value;
+      try { value = JSON.parse(fetched.bodyText); } catch (_) { throw new Error('The published agent resource did not return valid JSON.'); }
+      return withMetadata ? { value, requestedUrl: parsed.href, finalUrl: finalUrl.href } : value;
     }
     function getPeerLinkOverrides() {
       try {
@@ -591,7 +625,7 @@
       } catch (error) { ui.onStatus?.(error.message, true); }
       try {
         manifest = await loadJson('/agent-manifest.json', "Load this site’s published agent manifest.");
-        const manifestErrors = validateManifest(manifest);
+        const manifestErrors = validateManifest(manifest, runtimeBaseUrl.href);
         if (manifestErrors.length) throw new Error(manifestErrors.join(' '));
         publishedLinks = await loadJson('/links.json', 'Load this site\'s public peer-network links.');
         links = structuredClone(publishedLinks);
@@ -915,7 +949,7 @@
     async function runPeer(reference, args, callerContext, budget, stack, callerAgent) {
       const parsed = new URL(reference, runtimeBaseUrl);
       if (parsed.username || parsed.password || parsed.search || parsed.hash) throw new Error('The peer network URL cannot contain credentials, query parameters or fragments.');
-      if (parsed.protocol !== 'https:' && !['localhost', '127.0.0.1', '[::1]'].includes(parsed.hostname)) throw new Error('Peer networks must use HTTPS outside local development.');
+      if (!permitsHttpUrl(parsed, runtimeBaseUrl.href)) throw new Error('Peer networks must use HTTPS outside loopback local development.');
       const segments = parsed.pathname.replace(/\/+$/, '').split('/').filter(Boolean);
       const requestedName = decodeURIComponent(segments.pop() || '');
       if (!/^[A-Za-z0-9_-]+$/.test(requestedName)) throw new Error('The peer network URL must end in the requested network name.');
@@ -926,16 +960,17 @@
       if (budget.remoteCalls > MAX_REMOTE_CALLS) throw new Error('The remote-call limit was reached.');
       const manifestUrl = `${peerBase}agent-manifest.json`;
       const peerManifest = await loadJson(manifestUrl, `Load the published ${requestedName} peer manifest and network definition.`, { external: parsed.origin !== runtimeOrigin, budget });
-      const manifestErrors = validateManifest(peerManifest);
+      const manifestErrors = validateManifest(peerManifest, peerBase);
       if (manifestErrors.length) throw new Error(`The peer site manifest failed validation: ${manifestErrors.join(' ')}`);
       const entry = peerManifest.networks.find((item) => item.name === requestedName);
       if (!entry) throw new Error(`The peer manifest does not publish the exact network name ${requestedName}.`);
       const networkUrl = new URL(entry.hocon, peerBase).href;
-      const network = await loadJson(networkUrl, `Load the resolved ${requestedName} agent network.`, { external: new URL(networkUrl).origin !== runtimeOrigin, budget });
+      const networkResource = await loadJson(networkUrl, `Load the resolved ${requestedName} agent network.`, { external: new URL(networkUrl).origin !== runtimeOrigin, budget, withMetadata: true });
+      const network = networkResource.value;
       const errors = validateNetwork(network, entry);
       if (errors.length) throw new Error(`The peer network failed validation: ${errors.join(' ')}`);
       if (containsPII(safeJson(args, 4000))) throw new Error('The peer request may contain personal information. Remove identifying details and try again.');
-      log('peer_network_loaded', { network: requestedName, origin: parsed.origin, front_man: entry.front_man });
+      log('peer_network_loaded', { network: requestedName, origin: parsed.origin, definition_origin: new URL(networkResource.finalUrl).origin, front_man: entry.front_man });
       // Only the explicitly approved tool arguments are passed as ordinary request text. No sly_data is forwarded.
       const allowedPrivateContext = filterPrivateContext(
         callerContext.slyData,
@@ -945,7 +980,9 @@
         destination: `${parsed.origin}/${requestedName}`,
         forwarded_fields: Object.keys(allowedPrivateContext),
       });
-      const peerContext = { entry, network, baseUrl: peerBase, networkUrl, networkId: `${parsed.origin}/${requestedName}`, isPeer: true, networkStartedAt: Date.now(), slyData: allowedPrivateContext };
+      // Relative MCP/tool URLs inside a redirected definition resolve from the final artifact URL.
+      // The peer network identity and manifest base remain anchored to the originally requested peer.
+      const peerContext = { entry, network, baseUrl: new URL('.', networkResource.finalUrl).href, networkUrl: networkResource.finalUrl, networkId: `${parsed.origin}/${requestedName}`, isPeer: true, networkStartedAt: Date.now(), slyData: allowedPrivateContext };
       return runAgent(entry.front_man, args, peerContext, budget, { active: [...stack.active, `${parsed.origin}/${requestedName}:*`], depth: stack.depth });
     }
     async function chat(question, locale = 'en-CA') {

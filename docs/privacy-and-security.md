@@ -37,7 +37,7 @@ The current network forwards no private intake fields to any peer. Clearing the 
 - MCP discovery requires approval before the first request to a third-party MCP origin.
 - Non-read MCP operations and local site actions classified as `write` or `irreversible` require a separate confirmation showing the origin/effect and arguments.
 - A failed non-read operation after dispatch begins may have an unknown outcome. The runtime reports this state and never retries it automatically.
-- Published artifact redirects are rejected (`redirect: error`). The runtime does not yet perform a second consent round for a redirect destination.
+- External peer manifest and network-definition resources follow normal browser Fetch redirects. Cross-origin responses must pass browser CORS checks; the runtime validates the final resource URL and resolves relative capability URLs from the final network-definition URL. First-party JSON artifacts reject cross-origin redirects. HTTP is accepted only for loopback URLs when the application itself is running on loopback HTTP; an HTTPS deployment cannot be redirected or configured to contact an HTTP local endpoint. MCP POSTs, OAuth token exchanges and other credential-bearing requests reject redirects to avoid forwarding authorization data to another endpoint.
 
 ## Credential and storage limits
 

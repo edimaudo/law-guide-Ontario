@@ -4,7 +4,7 @@
 
 ## Automated checks
 
-The final full test run completed with **114 passed** in 24.64 seconds. Historical counts from the earlier non-agent release are obsolete.
+The final full test run completed with **116 passed** in 28.84 seconds. Historical counts from the earlier non-agent release are obsolete.
 
 Validation commands:
 
@@ -22,12 +22,13 @@ The JavaScript runtime and application bundles are parsed and executed by Chromi
 - Duplicate-agent, missing-reference, unsafe executable-definition, schema and private-context leakage rejection.
 - Clinic MCP initialize, initialized notification, tool discovery and call, invalid tool and invalid argument behaviour; postal-prefix and province-wide city/clinic-name search endpoints with exact three-field consent.
 - Browser-executed three-agent internal delegation and a user-confirmed local write action.
-- Browser BYOK credential routing, peer-origin consent, exact peer network resolution, MCP tool invocation, Streamable HTTP session-ID propagation and private-context non-disclosure.
+- Browser BYOK credential routing, peer-origin consent, exact peer network resolution, MCP tool invocation, Streamable HTTP session-ID propagation and private-context non-disclosure. A Chromium peer journey covers a cross-origin final network-definition URL and verifies the final origin is used for peer execution.
 - Peer-contact decline: zero peer requests after decline, a visible rejection and a denial event in the execution log.
+- Redirected peer network definition: success path follows the returned final artifact URL into peer execution; fetch/CORS failure path stops before the redirected network is accepted. Validation also confirms loopback HTTP peer origins are accepted only during loopback HTTP development and rejected from HTTPS origins.
 - Irreversible action confirmation, sanitized PDF packet generation, consent-gated referral payload validation, unconfigured-gateway fail-closed behaviour and no referral claim without a receiving-service receipt; encrypted-vault secure-context fallback.
 - Accessibility source checks and browser journeys for language, navigation, dialogs, keyboard focus, 320–1440 CSS-pixel reflow and display preferences.
 
-The browser tests use the actual page template, styles and JavaScript runtime in Chromium. They bridge application API calls to actual FastAPI test clients because this environment does not reliably permit Chromium navigation to loopback service URLs. They do not substitute for public-origin deployment testing.
+The browser tests use the actual page template, styles and JavaScript runtime in Chromium. They bridge application API calls to actual FastAPI test clients because this environment does not reliably permit Chromium navigation to loopback service URLs. The redirect test bridge fetches a CDN fixture using native browser Fetch and supplies the final response URL; it emulates the redirect outcome because Chromium's automatic follow-up request after a fulfilled 302 cannot be intercepted in this harness. It also injects the Fetch rejection expected when a redirect target fails CORS. Playwright `route.fulfill` bypasses Chromium's actual CORS enforcement, so public-origin browser testing is still required to validate real redirect and CORS behavior.
 
 ## Two-service HTTP acceptance
 
@@ -62,7 +63,7 @@ Automated checks cover semantics, labels, key contrast pairs, visible focus, dia
 - Deploy the main application and clinic peer on HTTPS, set `CLINIC_FINDER_URL`, and restrict `CLINIC_ALLOWED_ORIGINS` to the public caller origin.
 - Run browser-origin consent, peer fetch, CORS and MCP checks against the production domains.
 - Test each advertised inference provider with its real endpoint, model, credential, CORS policy and streaming/tool-call support.
-- The browser runtime rejects cross-origin redirects rather than following them and prompting again for consent. User-managed clinic peer-link overrides still require origin-specific consent; MCP credentials can be listed and removed in settings.
+- Peer manifest and network-definition fetches follow normal browser redirects, with CORS enforced by the browser and the final definition URL used as the base for relative capabilities. First-party artifacts reject cross-origin redirects; MCP and credential/token requests reject all redirects. User-managed clinic peer-link overrides still require origin-specific consent; MCP credentials can be listed and removed in settings.
 - The current clinic dataset contains 82 organization records from the CLEO March 2026 source snapshot. City/clinic-name search and postal-prefix search are available. A weekly source monitor prepares review candidates when the official PDF changes; it does not auto-publish. Catchment and intake must be confirmed with each clinic.
 - The secure referral gateway adapter is implemented but remains disabled until a real receiving-clinic HTTPS endpoint, bearer credential and approved recipient allowlist are configured. The current deployment does not submit referrals. The `prepare_printable_packet` agent action remains a local document action.
 - The legal guides and deadline wording have not received legal-professional approval.
