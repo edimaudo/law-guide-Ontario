@@ -3,10 +3,8 @@ from __future__ import annotations
 from fastapi.testclient import TestClient
 
 from law_guide.main import app
-from clinic_finder.main import app as clinic_app
 
 main_client = TestClient(app)
-clinic_client = TestClient(clinic_app)
 
 
 def test_home_is_bilingual_and_sets_privacy_headers():
@@ -23,7 +21,7 @@ def test_health_and_static_assets():
     assert main_client.get("/api/health").json()["status"] == "ok"
     css = main_client.get("/static/css/site.css")
     js = main_client.get("/static/js/app.js")
-    assert css.status_code == 200 and "--primary: #08679f" in css.text
+    assert css.status_code == 200 and "--primary: #0066cc" in css.text and "-apple-system" in css.text
     assert js.status_code == 200 and "function runSearch" in js.text
 
 
@@ -176,20 +174,21 @@ def test_main_api_rejects_unknown_fields():
     assert "error" in response.json()
 
 
-def test_clinic_peer_only_returns_m3j_entries_and_catchment_caveat():
-    response = clinic_client.post("/api/lookup", json={
+def test_first_party_directory_returns_m3j_entries_and_catchment_caveat():
+    response = main_client.post("/api/clinic-directory/lookup", json={
         "postal_prefix": "M3J", "legal_topic": "housing", "locale": "en-CA",
     })
     assert response.status_code == 200
-    assert response.json()["status"] == "directory_entries_found"
-    assert len(response.json()["clinics"]) == 2
-    assert all(clinic["clinic_id"] for clinic in response.json()["clinics"])
-    assert len({clinic["clinic_id"] for clinic in response.json()["clinics"]}) == 2
-    assert "does not establish" in response.json()["notice"].lower()
+    body = response.json()
+    assert body["status"] == "directory_entries_found"
+    assert len(body["clinics"]) == 2
+    assert all(clinic["clinic_id"] for clinic in body["clinics"])
+    assert len({clinic["clinic_id"] for clinic in body["clinics"]}) == 2
+    assert "does not establish" in body["notice"].lower()
 
 
-def test_clinic_peer_other_prefix_is_not_invented_as_a_match():
-    response = clinic_client.post("/api/lookup", json={
+def test_first_party_directory_other_prefix_does_not_invent_a_match():
+    response = main_client.post("/api/clinic-directory/lookup", json={
         "postal_prefix": "M4B", "legal_topic": "housing", "locale": "en-CA",
     })
     assert response.status_code == 200
@@ -197,54 +196,48 @@ def test_clinic_peer_other_prefix_is_not_invented_as_a_match():
     assert response.json()["status"] == "official_directory_required"
 
 
-def test_clinic_peer_rejects_extra_fields_and_full_postal_codes():
-    extra = clinic_client.post("/api/lookup", json={
+def test_first_party_directory_rejects_extra_fields_and_full_postal_codes():
+    extra = main_client.post("/api/clinic-directory/lookup", json={
         "postal_prefix": "M3J", "legal_topic": "housing", "locale": "en-CA", "case_summary": "Do not send",
     })
-    full = clinic_client.post("/api/lookup", json={
+    full = main_client.post("/api/clinic-directory/lookup", json={
         "postal_prefix": "M3J 2G6", "legal_topic": "housing", "locale": "en-CA",
     })
     assert extra.status_code == 422
     assert full.status_code == 422
 
 
-def test_clinic_service_page_is_bilingual_and_semantically_structured():
-    english = clinic_client.get("/?lang=en-CA")
-    french = clinic_client.get("/?lang=fr-CA")
-    assert english.status_code == french.status_code == 200
-    assert '<html lang="en-CA">' in english.text
-    assert '<html lang="fr-CA">' in french.text
-    for page in (english.text, french.text):
-        assert 'href="#main"' in page
-        assert '<main id="main">' in page
-        assert page.count("<h1>") == 1
-        assert "aria-labelledby=" in page
-        assert "eyebrow" not in page
-        assert "disclaimer" not in page
-        assert "Hide this website" not in page
-        assert "<footer" not in page
-
-
-
-def test_clinic_peer_cors_preflight_allows_the_local_main_app_origin():
-    response = clinic_client.options("/api/lookup", headers={
-        "Origin": "http://127.0.0.1:8000",
-        "Access-Control-Request-Method": "POST",
-        "Access-Control-Request-Headers": "content-type",
+def test_first_party_directory_location_search_returns_matches_with_caveat():
+    response = main_client.post("/api/clinic-directory/search", json={
+        "location_query": "Ottawa", "legal_topic": "housing", "locale": "en-CA",
     })
     assert response.status_code == 200
-    assert response.headers["access-control-allow-origin"] == "http://127.0.0.1:8000"
-    assert "POST" in response.headers["access-control-allow-methods"]
+    payload = response.json()
+    assert payload["status"] == "directory_entries_found"
+    assert payload["clinics"]
+    assert all("clinic_id" in clinic for clinic in payload["clinics"])
+    assert "does not establish catchment" in payload["notice"].lower()
 
 
-def test_clinic_peer_cors_does_not_reflect_an_unapproved_origin():
-    response = clinic_client.options("/api/lookup", headers={
-        "Origin": "https://unapproved.example",
-        "Access-Control-Request-Method": "POST",
-        "Access-Control-Request-Headers": "content-type",
+def test_first_party_directory_rejects_home_address_and_extra_fields():
+    address = main_client.post("/api/clinic-directory/search", json={
+        "location_query": "12 King Street West", "legal_topic": "housing", "locale": "en-CA",
     })
-    assert response.status_code == 400
-    assert "access-control-allow-origin" not in response.headers
+    extra = main_client.post("/api/clinic-directory/search", json={
+        "location_query": "Ottawa", "legal_topic": "housing", "locale": "en-CA", "full_name": "Example",
+    })
+    assert address.status_code == 400
+    assert extra.status_code == 422
+
+
+def test_clinic_directory_is_read_only_and_no_referral_or_peer_service_is_exposed():
+    health = main_client.get("/api/health").json()
+    assert health["clinic_directory"]["mode"] == "first_party_read_only"
+    assert health["clinic_directory"]["records"] == 82
+    assert main_client.get("/api/referrals/status").status_code == 404
+    assert main_client.post("/api/referrals", json={}).status_code == 404
+    assert main_client.post("/api/lookup", json={}).status_code == 404
+    assert main_client.post("/agents/mcp", json={}).status_code in {404, 405}
 
 
 def test_search_routes_new_housing_employment_and_family_pathways():
@@ -269,79 +262,3 @@ def test_search_routes_new_housing_employment_and_family_pathways():
         assert len(pathway.json()["steps"]) == 3
 
 
-def test_referral_status_is_unavailable_without_configured_recipient(monkeypatch):
-    monkeypatch.delenv("CLINIC_REFERRAL_GATEWAY_URL", raising=False)
-    monkeypatch.delenv("CLINIC_REFERRAL_GATEWAY_TOKEN", raising=False)
-    monkeypatch.delenv("CLINIC_REFERRAL_RECIPIENTS_JSON", raising=False)
-    response = main_client.get("/api/referrals/status")
-    assert response.status_code == 200
-    assert response.json()["configured"] is False
-    assert response.json()["available_recipients"] == []
-
-
-def test_referral_submission_fails_closed_without_gateway(monkeypatch):
-    monkeypatch.delenv("CLINIC_REFERRAL_GATEWAY_URL", raising=False)
-    monkeypatch.delenv("CLINIC_REFERRAL_GATEWAY_TOKEN", raising=False)
-    monkeypatch.delenv("CLINIC_REFERRAL_RECIPIENTS_JSON", raising=False)
-    response = main_client.post("/api/referrals", json={
-        "recipient_id": "example-clinic", "consent": True, "consent_version": "2026-12-17-v1",
-        "idempotency_key": "00000000-0000-4000-8000-000000000001", "locale": "en-CA", "legal_topic": "housing",
-        "full_name": "Example Person", "email": "person@example.ca", "phone": "",
-        "preferred_contact": "email", "summary": "I need help understanding my housing options.",
-    })
-    assert response.status_code == 503
-    assert "not configured" in response.json()["error"].lower()
-
-
-def test_referral_submission_rejects_unconfigured_recipient_before_network(monkeypatch):
-    monkeypatch.setenv("CLINIC_REFERRAL_GATEWAY_URL", "https://referrals.example.ca/api/intake")
-    monkeypatch.setenv("CLINIC_REFERRAL_GATEWAY_TOKEN", "test-secret")
-    monkeypatch.setenv("CLINIC_REFERRAL_RECIPIENTS_JSON", '{"allowed-clinic":"Allowed Clinic"}')
-    response = main_client.post("/api/referrals", json={
-        "recipient_id": "other-clinic", "consent": True, "consent_version": "2026-12-17-v1",
-        "idempotency_key": "00000000-0000-4000-8000-000000000002", "locale": "en-CA", "legal_topic": "housing",
-        "full_name": "Example Person", "email": "person@example.ca", "phone": "",
-        "preferred_contact": "email", "summary": "I need help understanding my housing options.",
-    })
-    assert response.status_code == 422
-    assert "not an enabled referral recipient" in response.json()["error"].lower()
-
-
-def test_referral_requires_explicit_consent_and_contact_method():
-    no_consent = main_client.post("/api/referrals", json={
-        "recipient_id": "example-clinic", "consent": False, "consent_version": "2026-12-17-v1",
-        "idempotency_key": "00000000-0000-4000-8000-000000000003", "locale": "en-CA", "legal_topic": "housing",
-        "full_name": "Example Person", "email": "person@example.ca", "phone": "",
-        "preferred_contact": "email", "summary": "I need help understanding my housing options.",
-    })
-    assert no_consent.status_code == 422
-    no_contact = main_client.post("/api/referrals", json={
-        "recipient_id": "example-clinic", "consent": True, "consent_version": "2026-12-17-v1",
-        "idempotency_key": "00000000-0000-4000-8000-000000000004", "locale": "en-CA", "legal_topic": "housing",
-        "full_name": "Example Person", "email": "", "phone": "",
-        "preferred_contact": "email", "summary": "I need help understanding my housing options.",
-    })
-    assert no_contact.status_code == 422
-
-
-def test_clinic_location_search_returns_province_directory_matches_with_caveat():
-    response = clinic_client.post("/api/search", json={
-        "location_query": "Ottawa", "legal_topic": "housing", "locale": "en-CA",
-    })
-    assert response.status_code == 200
-    payload = response.json()
-    assert payload["status"] == "directory_entries_found"
-    assert payload["clinics"]
-    assert all("clinic_id" in clinic for clinic in payload["clinics"])
-    assert "does not establish catchment" in payload["notice"].lower()
-
-
-def test_clinic_location_search_rejects_home_address_and_extra_fields():
-    address = clinic_client.post("/api/search", json={
-        "location_query": "12 King Street West", "legal_topic": "housing", "locale": "en-CA",
-    })
-    assert address.status_code == 400
-    extra = clinic_client.post("/api/search", json={
-        "location_query": "Ottawa", "legal_topic": "housing", "locale": "en-CA", "full_name": "Example",
-    })
-    assert extra.status_code == 422

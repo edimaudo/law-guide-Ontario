@@ -43,7 +43,7 @@ This is a deliberately limited legal-information collection, not a general Ontar
 
 ## Clinic directory data
 
-The M3J peer demonstration uses the official Legal Aid Ontario directory entries for Jane Finch Community Legal Services and the Community and Legal Aid Services Programme (CLASP). Both addresses have an M3J postal prefix. Prefix equality is not evidence of catchment, eligibility, languages, active intake or appointment availability. The peer response and page say to contact each clinic and confirm its service area and current intake status.
+The read-only directory is bundled with Law Guide Ontario and searched through first-party application endpoints. The M3J example returns published office entries for Jane Finch Community Legal Services and the Community and Legal Aid Services Programme (CLASP). Both addresses have an M3J postal prefix. Prefix equality is not evidence of catchment, eligibility, languages, active intake or appointment availability. The search does not contact an organization or transmit case details; residents should use published contact details and the official locator to confirm service area and current intake.
 
 - Legal Aid Ontario clinic directory: https://www.legalaid.on.ca/legal-clinics/
 - French Legal Aid Ontario clinic directory: https://www.legalaid.on.ca/fr/trouver-une-clinique-juridique/
@@ -78,7 +78,7 @@ French pathway text is provided separately. For non-N12 issues, French source li
 
 ## Clinic directory source maintenance
 
-The clinic dataset contains 82 organization records from CLEO's March 2026 directory. A weekly source monitor checks the official CLEO PDF and prepares a review-only candidate when the source hash changes. It does not automatically publish parsed records because clinic office names, satellite locations, contact details and service descriptions require record-level reconciliation. Postal-prefix matches identify published office postal codes only; city/clinic-name search finds directory records by their published location fields. Neither search establishes catchment, eligibility or current intake. The [Legal Aid Ontario clinic locator](https://www.legalaid.on.ca/legal-clinics/) remains the authoritative catchment lookup.
+The clinic dataset is bundled in `law_guide/data/ontario_clinics.json` and contains 82 organization records from CLEO's March 2026 directory. A weekly source monitor checks the official CLEO PDF and prepares a review-only candidate when the source hash changes. It does not automatically publish parsed records because clinic office names, satellite locations, contact details and service descriptions require record-level reconciliation. Postal-prefix matches identify published office postal codes only; city/clinic-name search finds directory records by their published location fields. Neither search establishes catchment, eligibility or current intake. The search is local to Law Guide Ontario; no clinic agent or referral integration is involved. The [Legal Aid Ontario clinic locator](https://www.legalaid.on.ca/legal-clinics/) remains the authoritative catchment lookup.
 
 
 | Housing | Rent arrears / N4 notice | Check the notice, compare rent records, understand that N4 rules changed September 21, 2026, and seek prompt help | [LTB Interpretation Guideline 11](https://tribunalsontario.ca/documents/ltb/Interpretation%20Guidelines/11%20-%20Rent%20Arrears.html) | Does not calculate the current N4 deadline or decide whether the notice is valid. |

@@ -2,30 +2,33 @@
 
 ## Product and runtime implementation
 
-Law Guide Ontario now includes a browser-executed multi-agent network aligned to the core Worldwide Agentic Web MVP Profile 0.3 model. The published root network has a triage front agent, a grounded Ontario legal researcher and an intake/packet agent. A separate clinic service publishes a peer network and a read-only MCP directory-search tool. The browser runtime validates the published artifacts, performs internal delegation and peer composition, routes inference through the visitor's selected provider, enforces execution budgets, obtains user consent and records a redacted execution trace.
+Law Guide Ontario provides a browser-executed multi-agent network aligned with the core Worldwide Agentic Web MVP Profile 0.3 model. The published network contains a triage front agent, a grounded Ontario legal researcher and an intake/packet agent. The browser runtime validates the published artifacts, performs internal delegation, routes inference through the visitor's selected provider, enforces execution budgets and records a redacted execution trace.
 
-The first-party source search, guided pathways, date estimates and local action workspace remain deterministic. They continue to work when AI inference is not configured. The model is not treated as an authoritative legal source; its legal claims must be grounded in results returned by the source-backed site actions.
+The app exposes legal search, guided pathways, preliminary date estimates, checklist updates, printable packets and a read-only clinic directory as first-party website actions. The directory is bundled in the main application. There is no second clinic application, clinic peer network, clinic MCP service or referral workflow.
+
+The source search, guided pathways, date estimates and local action workspace remain deterministic. They continue to work when AI inference is not configured. The model is not treated as an authoritative legal source; legal claims must be grounded in results returned by the source-backed site actions.
 
 ## User experience
 
-The interface is a responsive, bilingual, search-led legal-information site for people without legal training. The first screen has one starting point: describe what happened or enter words from a notice. The page then shows the matching pathway. Supporting tools, legal sources, assistant configuration and the Agent Spec Inspector remain behind disclosures. The inspector is a developer/judge tool, not the primary resident journey.
+The interface is a responsive, bilingual, search-led legal-information site for people without legal training. The first screen uses the concise Steps to Justice message and one direct search entry point. Residents can also choose from five consistent topic categories. The page then shows the matching pathway. Five consistent, neutral topic choices complement the search field without adding a second workflow. The interface uses an Apple Human Interface Guidelines-informed system: platform typography, semantic colours, quiet materials, consistent controls and progressive disclosure. Supporting tools, legal sources and the clinic directory remain behind disclosures. Assistant configuration is optional, and runtime diagnostics are hidden from the default resident-facing experience.
 
-Accessibility features include semantic landmarks, skip navigation, associated labels, keyboard-operable dialogs, visible focus, focus restoration, live status messages, text scaling, light/dark modes, high contrast, increased spacing, underlined links, reduced motion and responsive layouts. Automated tests are regression evidence, not certification; manual accessibility review remains required.
+Accessibility features include semantic landmarks, skip navigation, associated labels, keyboard-operable dialogs, visible focus, focus restoration, live status messages, text scaling, light/dark modes, high contrast, increased spacing, underlined links, reduced motion and responsive layouts. Automated checks are regression evidence, not certification; manual accessibility review remains required.
 
-## What a demonstration can verify
+## Demonstration journeys
 
-1. Search for a colloquial N12 landlord-use scenario in English and French and view source-backed guidance.
-2. Configure a BYOK router and run the browser-hosted triage agent; inspect calls to the internal researcher and intake agent.
-3. Configure a test or permitted OpenAI-compatible endpoint and confirm the key is sent to that router only.
-4. Ask the agent to use the clinic directory. Review the peer origin and purpose, approve, and confirm the exact named peer network and MCP tool load in the caller's browser.
-5. Repeat and decline peer contact; confirm no request reaches the peer.
-6. Inspect the execution log and confirm that the selected router, peer consent, MCP operation and action receipt appear without credentials or private intake values.
-7. Ask the intake agent to update the local action checklist. Confirm the `write` action waits for explicit approval.
-8. Ask for a printable legal information packet. Confirm the `irreversible` local print action waits for approval, excludes private intake by default and sends no clinic referral.
-9. Exercise budgets, invalid network rejection, bilingual search, keyboard interaction and responsive reflow.
+1. Search for an N12 landlord-use scenario in English and French and view source-backed guidance.
+2. Configure a BYOK router and run the browser-hosted triage agent; inspect delegation to the internal researcher and intake/packet agent.
+3. Confirm the model key is sent only to the selected inference endpoint.
+4. Search the bundled legal-clinic directory by postal prefix or city. Review the exact fields sent to Law Guide Ontario's own API and confirm that no clinic is contacted.
+5. Inspect the execution log and confirm that tool calls and action results appear without credentials or private intake values.
+6. Ask the intake agent to update the local action checklist. Confirm the `write` action waits for explicit approval.
+7. Ask for a printable legal information packet. Confirm the `irreversible` local print action waits for approval and excludes private intake by default.
+8. Exercise execution budgets, invalid-network rejection, bilingual search, keyboard interaction and responsive reflow.
 
 ## Product boundaries
 
-The application does not determine legal rights, provide legal advice, decide whether a notice is valid, confirm clinic eligibility or submit a referral. The clinic peer is a read-only directory search, not a referral receiver. Its source snapshot contains 82 listings from March 2026 and must be re-reviewed before public release.
+The application provides general legal information, not legal advice. It does not decide whether a notice is valid, determine clinic eligibility or submit documents or referrals to a clinic. The built-in directory contains 82 records from the CLEO March 2026 source snapshot. Directory matches do not prove catchment, eligibility, language availability or current intake.
 
-The core browser agent architecture is implemented and tested, including peer artifact redirects using standard Fetch behavior and browser-enforced CORS. The release still requires public HTTPS/CORS deployment checks, live provider interoperability checks, legal-professional review and a manual accessibility audit. See `docs/spec-conformance.md` for the detailed feature matrix and limitations.
+The public agent network is discoverable by compatible agentic websites. Optional peer-composition support remains in the generic browser runtime, but the current deployment has no external peer link and no peer origin in its allowlist. The MVP does not require a clinic integration.
+
+Public HTTPS deployment, live inference-provider interoperability, legal-professional review and manual accessibility review remain release considerations. See `docs/spec-conformance.md` for the implementation profile and boundaries.

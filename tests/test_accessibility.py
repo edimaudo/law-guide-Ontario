@@ -66,7 +66,9 @@ def test_every_visible_form_control_has_a_visible_label():
             visible_ids.add(identity.group(1))
     labels = set(re.findall(r'<label\b[^>]*\bfor="([^"]+)"', HTML))
     assert visible_ids.issubset(labels)
-    assert 'aria-describedby="search-help"' in HTML
+    assert 'aria-describedby="search-help"' not in HTML
+    assert 'class="visually-hidden" for="search-input"' in HTML
+    assert 'id="search-help"' not in HTML
     assert 'aria-describedby="clinic-prefix-help"' in HTML
     assert 'id="guided-step-title" tabindex="-1"' in HTML
     assert 'aria-labelledby="guided-step-title"' in HTML
@@ -76,7 +78,7 @@ def test_buttons_and_dialogs_have_accessible_names_and_keyboard_semantics():
     for match in re.finditer(r'<button\b([^>]*)>(.*?)</button>', HTML, re.S):
         attributes, body = match.groups()
         assert body.strip() or 'aria-label=' in attributes
-    assert HTML.count('<dialog') == 7
+    assert HTML.count('<dialog') == 6
     assert all('aria-labelledby=' in dialog for dialog in re.findall(r'<dialog\b([^>]*)>', HTML))
     assert 'showModal()' in JS
     assert "dialog.addEventListener('close'" in JS
@@ -90,6 +92,7 @@ def test_text_size_and_display_preferences_are_available_and_persisted():
     assert "localStorage.setItem('lgo-scale', scale)" in JS
     assert ':root[data-theme="dark"]' in CSS
     assert ':root[data-contrast="on"]' in CSS
+    assert ':root[data-contrast="on"] .topic-card' in CSS and 'background: var(--surface)' in CSS[CSS.index(':root[data-contrast="on"] .topic-card'):CSS.index(':root[data-contrast="on"] .topic-card') + 260]
     assert 'letter-spacing: .12em !important' in CSS
     assert 'word-spacing: .16em !important' in CSS
     assert 'margin-block-end: 2em !important' in CSS
@@ -120,10 +123,8 @@ def test_primary_text_and_control_colours_meet_wcag_aa_contrast():
     assert contrast('#6c8190', '#f7f9fa') >= 3.0  # Input and select boundaries.
     assert contrast('#00695c', '#f7f9fa') >= 3.0  # Keyboard focus indicator.
     assert contrast('#69dbc5', '#1b2b36') >= 3.0  # Dark-mode keyboard focus indicator.
-    clinic_css = CLINIC_CSS
     assert contrast('#00695c', '#f7f9fa') >= 3.0
     assert contrast('#69dbc5', '#1b2b36') >= 3.0
-    assert 'min-height: 44px' in clinic_css
 
 
 def test_no_third_party_assets_or_inline_scripts_are_required():
@@ -152,36 +153,40 @@ def test_status_notice_and_high_contrast_pairs_meet_wcag_aa():
     assert contrast('#000000', '#b7e4f8') >= 4.5
 
 
-CLINIC_HTML = (ROOT / "clinic_finder" / "templates" / "index.html").read_text(encoding="utf-8")
-CLINIC_CSS = (ROOT / "clinic_finder" / "static" / "clinic.css").read_text(encoding="utf-8")
+def test_read_only_directory_is_embedded_in_the_main_application():
+    assert 'id="legal-help"' in HTML
+    assert 'id="clinic-form"' in HTML
+    assert 'id="clinic-search-mode"' in HTML
+    assert 'id="clinic-results"' in HTML
+    assert 'Nothing is sent to a clinic.' in HTML
+    assert 'directoryDestination' in JS
+    assert '/api/clinic-directory/lookup' in JS
+    assert '/api/clinic-directory/search' in JS
+    assert 'referral' not in HTML.lower()
 
 
-def test_clinic_page_has_no_logo_eyebrow_or_redundant_disclaimer():
-    assert "eyebrow" not in CLINIC_HTML.lower()
-    assert "disclaimer" not in CLINIC_HTML.lower()
-    assert "Ontario Community Legal Clinic Finder" not in CLINIC_HTML
-    assert "Hide this website" not in CLINIC_HTML
-    assert "<footer" not in CLINIC_HTML
-    assert "href=\"#main\"" in CLINIC_HTML
-    assert "<main id=\"main\">" in CLINIC_HTML
-    assert "aria-label=\"{{ 'Langue' if locale == 'fr-CA' else 'Language' }}\"" in CLINIC_HTML
+def test_repository_is_a_single_application_without_a_clinic_peer_package():
+    assert (ROOT / "law_guide" / "main.py").is_file()
+    assert (ROOT / "law_guide" / "data" / "ontario_clinics.json").is_file()
+    assert (ROOT / "law_guide" / "services" / "clinic_directory.py").is_file()
+    assert not (ROOT / "clinic_finder").exists()
+    assert not (ROOT / "backend").exists()
+    assert not (ROOT / "frontend").exists()
+    assert not (ROOT / "app").exists()
+    project = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert 'include = ["law_guide*", "agentic_pii_guard*"]' in project
+    assert "law_guide = [" in project
+    assert "clinic_finder" not in project
 
 
-def test_clinic_page_styles_support_keyboard_forced_colours_and_reflow():
-    assert ":focus-visible" in CLINIC_CSS
-    assert "outline: 3px solid var(--focus)" in CLINIC_CSS
-    assert "min-height: 44px" in CLINIC_CSS
-    assert "@media (max-width: 42rem)" in CLINIC_CSS
-    assert "@media (prefers-reduced-motion: reduce)" in CLINIC_CSS
-    assert "@media (forced-colors: active)" in CLINIC_CSS
-    assert "@media (prefers-color-scheme: dark)" in CLINIC_CSS
-
-
-def test_clinic_page_light_and_dark_text_and_links_meet_wcag_aa_contrast():
-    assert contrast("#172b3a", "#f7f9fa") >= 4.5
-    assert contrast("#08679f", "#f7f9fa") >= 4.5
-    assert contrast("#f0f5f7", "#1b2b36") >= 4.5
-    assert contrast("#82bdd9", "#1b2b36") >= 4.5
+def test_no_clinic_referral_configuration_or_peer_endpoint_remains():
+    env_example = (ROOT / ".env.example").read_text(encoding="utf-8").lower()
+    workflow = (ROOT / ".github" / "workflows" / "clinic-directory-weekly-check.yml").read_text(encoding="utf-8")
+    launcher = (ROOT / "scripts" / "run_local.py").read_text(encoding="utf-8")
+    assert "referral" not in env_example
+    assert "clinic_finder" not in env_example
+    assert "clinic_finder" not in workflow
+    assert "clinic_finder" not in launcher
 
 
 def test_guided_flow_is_progressive_and_does_not_use_numbered_steps():
@@ -195,13 +200,65 @@ def test_guided_flow_is_progressive_and_does_not_use_numbered_steps():
     assert "renderCurrentStep(true)" in JS
 
 
-def test_repository_uses_one_named_fastapi_application_package_without_split_folders():
-    assert (ROOT / "law_guide" / "main.py").is_file()
-    assert (ROOT / "clinic_finder" / "main.py").is_file()
-    assert not (ROOT / "backend").exists()
-    assert not (ROOT / "frontend").exists()
-    assert not (ROOT / "app").exists()
-    project = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    assert 'include = ["law_guide*", "clinic_finder*", "agentic_pii_guard*"]' in project
-    assert "law_guide = [" in project
-    assert "clinic_finder = [" in project
+
+
+def test_homepage_has_five_accessible_topic_starters_with_working_examples():
+    assert 'class="topic-explorer"' in HTML
+    assert 'class="header-actions" role="group" aria-label=' in HTML
+    assert HTML.count('class="topic-card topic-') == 5
+    assert 'data-example-query=' in HTML
+    assert "document.querySelectorAll('[data-example-query]')" in JS
+    assert "searchInput.value = button.dataset.exampleQuery" in JS
+    assert "window.matchMedia?.('(prefers-reduced-motion: reduce)')" in JS
+    assert 'id="search-input"' in HTML
+
+
+def test_system_visual_language_uses_platform_typography_and_neutral_surfaces():
+    assert '-apple-system' in CSS
+    assert '"SF Pro Text"' in CSS and '"SF Pro Display"' in CSS
+    assert '--page: #f5f5f7' in CSS
+    assert '--surface: #ffffff' in CSS
+    assert '--ink: #1d1d1f' in CSS
+    assert '--muted: #636366' in CSS
+    assert '--primary: #0066cc' in CSS
+    assert 'fonts.googleapis.com' not in CSS
+    assert 'font-face' not in CSS.lower()
+    assert contrast('#1d1d1f', '#f5f5f7') >= 7
+    assert contrast('#636366', '#f5f5f7') >= 4.5
+    assert contrast('#ffffff', '#0066cc') >= 4.5
+    assert contrast('#f5f5f7', '#1c1c1e') >= 7
+    assert ':root[data-theme="dark"]' in CSS
+    assert ':root[data-contrast="on"]' in CSS
+    assert ':root[data-contrast="on"] .topic-card' in CSS and 'background: var(--surface)' in CSS[CSS.index(':root[data-contrast="on"] .topic-card'):CSS.index(':root[data-contrast="on"] .topic-card') + 260]
+    assert '.topic-card' in CSS and 'background: var(--surface)' in CSS[CSS.index('.topic-card {'):CSS.index('.topic-card {') + 900]
+    assert '--topic-tint' not in CSS
+
+
+def test_homepage_uses_a_single_search_prompt_and_uniform_topic_rows():
+    assert 'search-card-heading' not in HTML
+    assert 'class="search-input-wrap"' in HTML
+    assert 'class="topic-icon"' in HTML
+    assert HTML.count('class="topic-card topic-') == 5
+    assert 'class="topic-card-copy"' in HTML
+    assert 'class="topic-arrow"' in HTML
+    assert 'backdrop-filter: saturate(180%) blur(20px)' in CSS
+    assert 'border-radius: 12px' in CSS
+
+
+def test_landing_page_copy_follows_steps_to_justice_reference_without_extra_claims():
+    assert 'Free information about legal problems in Ontario.' in HTML
+    assert 'Reliable, practical, and easy to understand.' in HTML
+    assert 'Tell us what you’re looking for' in HTML
+    assert 'class="search-help"' not in HTML
+    assert 'id="search-help"' not in HTML
+    assert 'class="hero-notes"' not in HTML
+    assert 'Ontario law' not in HTML
+    assert 'English and French' not in HTML
+    assert 'Searches are not saved' not in HTML
+    assert 'Clear, Ontario-specific legal information' not in HTML
+    assert 'Choose an area to start with an example.' not in HTML
+    assert "heroTitle: 'Free information about legal problems in Ontario.'" in JS
+    assert "heroDescription: 'Reliable, practical, and easy to understand.'" in JS
+    assert "heroTitle: 'Des renseignements gratuits sur les problèmes juridiques en Ontario.'" in JS
+    assert "heroDescription: 'Fiables, pratiques et faciles à comprendre.'" in JS
+    assert 'searchHelper:' not in JS

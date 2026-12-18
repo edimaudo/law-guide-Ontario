@@ -14,8 +14,8 @@ from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_PATH = ROOT / "clinic_finder" / "data" / "ontario_clinics.json"
-REVIEW_DIR = ROOT / "clinic_finder" / "data" / "source_review"
+DATA_PATH = ROOT / "law_guide" / "data" / "ontario_clinics.json"
+REVIEW_DIR = ROOT / "law_guide" / "data" / "source_review"
 DEFAULT_URL = "https://www.cleo.on.ca/wp-content/uploads/ontario.pdf"
 
 

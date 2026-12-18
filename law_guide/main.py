@@ -1,14 +1,10 @@
 """FastAPI application for Law Guide Ontario."""
 from __future__ import annotations
 
-import os
-import json
 import re
-import uuid
-import httpx
-from datetime import date, datetime, timezone
+from datetime import date
 from pathlib import Path
-from typing import Any, Literal
+from typing import Literal
 from urllib.parse import urlparse
 
 from fastapi import FastAPI, Request
@@ -16,7 +12,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl, model_validator
+from pydantic import BaseModel, ConfigDict, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request as StarletteRequest
@@ -25,6 +21,7 @@ from starlette.responses import PlainTextResponse, Response
 from law_guide.security.pii_guard import guard_outbound_text
 from law_guide.services.legal_services import calculate_n12_date_check, match_guided_pathway, search_legal_sources
 from law_guide.services.packet_service import create_packet, create_packet_pdf
+from law_guide.services.clinic_directory import DIRECTORY as CLINIC_DIRECTORY, public_directory_response
 
 BASE_DIR = Path(__file__).resolve().parent
 TEMPLATES = Jinja2Templates(directory=str(BASE_DIR / "templates"))
@@ -72,34 +69,17 @@ class PacketRequest(StrictModel):
     sources: list[SourceItem] = Field(default_factory=list, max_length=10)
 
 
-class ClinicReferralRequest(StrictModel):
-    recipient_id: str = Field(pattern=r"^[a-z0-9-]{2,100}$")
-    consent: Literal[True]
-    consent_version: Literal["2026-12-17-v1"]
-    idempotency_key: str = Field(pattern=r"^[0-9a-fA-F-]{36}$")
-    locale: Locale
-    legal_topic: Topic
-    full_name: str = Field(min_length=2, max_length=160)
-    email: str = Field(default="", max_length=254)
-    phone: str = Field(default="", max_length=40)
-    preferred_contact: Literal["email", "phone"]
-    summary: str = Field(min_length=10, max_length=1800)
 
-    @model_validator(mode="after")
-    def validate_contact(self):
-        if self.preferred_contact == "email" and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", self.email):
-            raise ValueError("Enter a valid email address for the selected contact method.")
-        if self.preferred_contact == "phone" and len(re.sub(r"\D", "", self.phone)) < 10:
-            raise ValueError("Enter a valid phone number for the selected contact method.")
-        if self.email and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", self.email):
-            raise ValueError("Enter a valid email address.")
-        if self.phone and not 10 <= len(re.sub(r"\D", "", self.phone)) <= 15:
-            raise ValueError("Enter a valid phone number.")
-        if not self.email and not self.phone:
-            raise ValueError("Provide an email address or phone number.")
-        if not guard_outbound_text(self.summary)["allowed"]:
-            raise ValueError("Remove identifying numbers, addresses and contact details from the summary. Contact details have separate fields.")
-        return self
+class ClinicDirectoryLookupRequest(StrictModel):
+    postal_prefix: str = Field(pattern=r"^[A-Za-z]\d[A-Za-z]$")
+    legal_topic: Topic
+    locale: Locale
+
+
+class ClinicDirectorySearchRequest(StrictModel):
+    location_query: str = Field(min_length=2, max_length=80)
+    legal_topic: Topic
+    locale: Locale
 
 
 app = FastAPI(
@@ -123,8 +103,6 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
         response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
         response.headers.setdefault("Cache-Control", "no-store" if request.url.path.startswith("/api/") else "no-cache")
-        peer_url = os.getenv("CLINIC_FINDER_URL", "http://127.0.0.1:8001").rstrip("/")
-        peer_origin = f"{urlparse(peer_url).scheme}://{urlparse(peer_url).netloc}"
         csp = "; ".join([
             "default-src 'self'",
             "base-uri 'self'",
@@ -135,7 +113,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             "font-src 'self' data:",
             "style-src 'self'",
             "script-src 'self'",
-            f"connect-src 'self' https: http://localhost:* http://127.0.0.1:* {peer_origin}",
+            "connect-src 'self' https: http://localhost:* http://127.0.0.1:*",
         ])
         response.headers.setdefault("Content-Security-Policy", csp)
         if request.method in {"GET", "HEAD", "OPTIONS"} and (
@@ -171,24 +149,13 @@ async def home(request: Request, lang: str | None = None):
     locale = lang if lang in {"en-CA", "fr-CA"} else request.cookies.get("lgo_locale", "en-CA")
     if locale not in {"en-CA", "fr-CA"}:
         locale = "en-CA"
-    peer_url = os.getenv("CLINIC_FINDER_URL", "http://127.0.0.1:8001").rstrip("/")
-    response = TEMPLATES.TemplateResponse(
-        request,
-        "index.html",
-        {
-            "locale": locale,
-            "clinic_finder_url": peer_url,
-        },
-    )
+    response = TEMPLATES.TemplateResponse(request, "index.html", {"locale": locale})
     response.set_cookie("lgo_locale", locale, max_age=31536000, samesite="lax", secure=request.url.scheme == "https")
     return response
 
 
 @app.get("/agent-manifest.json")
 async def agent_manifest():
-    peer_url = os.getenv("CLINIC_FINDER_URL", "http://127.0.0.1:8001").rstrip("/")
-    parsed_peer = urlparse(peer_url)
-    peer_origin = f"{parsed_peer.scheme}://{parsed_peer.netloc}"
     manifest = {
         "version": 1,
         "site": {
@@ -206,23 +173,18 @@ async def agent_manifest():
             "default_configured": False,
             "supported_profiles": ["openai", "openrouter", "otari", "ollama", "custom"],
         },
-        "peer_policy": {"allow_origins": [peer_origin]},
-        "capabilities": {"site_actions": ["search_legal_qa", "match_guided_pathway", "calculate_legal_deadline", "update_intake_checklist", "prepare_printable_packet"]},
+        "peer_policy": {"allow_origins": []},
+        "capabilities": {"site_actions": ["search_legal_qa", "match_guided_pathway", "search_clinic_directory", "calculate_legal_deadline", "update_intake_checklist", "prepare_printable_packet"]},
     }
     return JSONResponse(manifest, headers={"Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=300"})
 
 
 @app.get("/links.json")
 async def published_links():
-    peer_url = os.getenv("CLINIC_FINDER_URL", "http://127.0.0.1:8001").rstrip("/")
-    return JSONResponse({
-        "version": 1,
-        "networks": {
-            "ontario_justice": {
-                "clinic_directory": f"{peer_url}/agents/clinic_finder"
-            }
-        }
-    }, headers={"Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=300"})
+    return JSONResponse(
+        {"version": 1, "networks": {"ontario_justice": {}}},
+        headers={"Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=300"},
+    )
 
 
 @app.get("/api/health")
@@ -230,6 +192,11 @@ async def health():
     return {
         "status": "ok",
         "service": "law-guide-ontario",
+        "clinic_directory": {
+            "mode": "first_party_read_only",
+            "records": len(CLINIC_DIRECTORY["clinics"]),
+            "source_version": CLINIC_DIRECTORY["source_version"],
+        },
         "legal_coverage": [
             "housing:n12_landlord_personal_use",
             "housing:repairs_or_maintenance",
@@ -285,6 +252,32 @@ async def date_check(payload: DateCheckRequest):
         return JSONResponse({"error": str(error) or "Enter valid calendar dates."}, status_code=400)
 
 
+@app.post("/api/clinic-directory/lookup")
+async def clinic_directory_lookup(payload: ClinicDirectoryLookupRequest):
+    try:
+        result = public_directory_response(
+            postal_prefix=payload.postal_prefix,
+            legal_topic=payload.legal_topic,
+            locale=payload.locale,
+        )
+    except ValueError as error:
+        return JSONResponse({"error": str(error)}, status_code=400)
+    return JSONResponse(result, headers={"Cache-Control": "no-store"})
+
+
+@app.post("/api/clinic-directory/search")
+async def clinic_directory_search(payload: ClinicDirectorySearchRequest):
+    try:
+        result = public_directory_response(
+            location_query=payload.location_query,
+            legal_topic=payload.legal_topic,
+            locale=payload.locale,
+        )
+    except ValueError as error:
+        return JSONResponse({"error": str(error)}, status_code=400)
+    return JSONResponse(result, headers={"Cache-Control": "no-store"})
+
+
 @app.post("/api/packet", response_class=HTMLResponse)
 async def packet(payload: PacketRequest):
     summary_guard = guard_outbound_text(payload.summary)
@@ -318,68 +311,6 @@ async def packet(payload: PacketRequest):
             "X-Content-Type-Options": "nosniff",
         },
     )
-
-
-def referral_configuration() -> tuple[str | None, str | None, dict[str, str]]:
-    endpoint = os.getenv("CLINIC_REFERRAL_GATEWAY_URL", "").strip()
-    token = os.getenv("CLINIC_REFERRAL_GATEWAY_TOKEN", "").strip()
-    try:
-        recipients = json.loads(os.getenv("CLINIC_REFERRAL_RECIPIENTS_JSON", "{}"))
-    except json.JSONDecodeError:
-        recipients = {}
-    if not isinstance(recipients, dict): recipients = {}
-    recipients = {key: value for key, value in recipients.items() if isinstance(key, str) and re.fullmatch(r"[a-z0-9-]{2,100}", key) and isinstance(value, str) and value.strip()}
-    if endpoint:
-        parsed = urlparse(endpoint)
-        if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
-            endpoint = ""
-    return endpoint or None, token or None, recipients
-
-
-@app.get("/api/referrals/status")
-async def referral_status():
-    endpoint, token, recipients = referral_configuration()
-    configured = bool(endpoint and token and recipients)
-    return JSONResponse({
-        "configured": configured,
-        "available_recipients": [{"id": key, "name": value} for key, value in recipients.items()] if configured else [],
-        "message": "Secure clinic referral is not configured for a receiving clinic." if not configured else "Secure referral gateway configured.",
-    }, headers={"Cache-Control": "no-store"})
-
-
-@app.post("/api/referrals")
-async def submit_clinic_referral(payload: ClinicReferralRequest):
-    endpoint, token, recipients = referral_configuration()
-    if not endpoint or not token or not recipients:
-        return JSONResponse({"error": "Secure referral submission is not configured. Contact the clinic directly using its published contact details."}, status_code=503, headers={"Cache-Control": "no-store"})
-    recipient_name = recipients.get(payload.recipient_id)
-    if not recipient_name:
-        return JSONResponse({"error": "The selected clinic is not an enabled referral recipient."}, status_code=422, headers={"Cache-Control": "no-store"})
-    # The user explicitly consented to this one-time transfer. No intake notes,
-    # documents, full postal code, income or immigration details are included.
-    outbound = {
-        "recipient_id": payload.recipient_id, "recipient_name": recipient_name,
-        "consent_version": payload.consent_version, "consented_at": datetime.now(timezone.utc).isoformat(),
-        "locale": payload.locale, "legal_topic": payload.legal_topic,
-        "contact": {"full_name": payload.full_name, "email": payload.email, "phone": payload.phone, "preferred_method": payload.preferred_contact},
-        "summary": payload.summary,
-    }
-    try:
-        async with httpx.AsyncClient(timeout=httpx.Timeout(10.0), follow_redirects=False, trust_env=False) as client:
-            response = await client.post(endpoint, json=outbound, headers={
-                "Authorization": f"Bearer {token}", "Content-Type": "application/json",
-                "Accept": "application/json", "Idempotency-Key": payload.idempotency_key,
-            })
-    except httpx.HTTPError:
-        return JSONResponse({"error": "The clinic referral service could not be reached. No submission receipt was returned."}, status_code=502, headers={"Cache-Control": "no-store"})
-    if response.status_code != 202:
-        return JSONResponse({"error": "The receiving service did not confirm the referral. Contact the clinic directly before trying again."}, status_code=502, headers={"Cache-Control": "no-store"})
-    try: receipt = response.json()
-    except ValueError: receipt = {}
-    receipt_id = receipt.get("receipt_id") if isinstance(receipt, dict) else None
-    if not isinstance(receipt_id, str) or not receipt_id.strip() or len(receipt_id) > 120:
-        return JSONResponse({"error": "The receiving service accepted the request but did not return a usable receipt. Contact the clinic to confirm receipt."}, status_code=502, headers={"Cache-Control": "no-store"})
-    return JSONResponse({"status": "accepted", "receipt_id": receipt_id, "recipient_name": recipient_name}, status_code=202, headers={"Cache-Control": "no-store"})
 
 
 @app.post("/api/packet.pdf")

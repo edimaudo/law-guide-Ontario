@@ -20,7 +20,7 @@ def make_source_pdf() -> bytes:
     pdf = canvas.Canvas(stream)
     for page in range(8):
         for line in range(45):
-            pdf.drawString(40, 780 - line * 16, f"Ontario community legal clinic directory source entry {page}-{line}. Contact information and service coverage are subject to confirmation.")
+            pdf.drawString(40, 780 - line * 16, f"Ontario community legal Ontario legal clinic directory source entry {page}-{line}. Contact information and service coverage are subject to confirmation.")
         pdf.showPage()
     pdf.save()
     return stream.getvalue()

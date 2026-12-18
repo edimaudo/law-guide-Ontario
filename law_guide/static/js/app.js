@@ -2,7 +2,6 @@
 
 const root = document.documentElement;
 const locale = root.lang === 'fr-CA' ? 'fr-CA' : 'en-CA';
-const clinicFinderUrl = document.querySelector('meta[name="clinic-finder-url"]')?.content || '';
 const translations = {
   'en-CA': {
     pageTitle: 'Law Guide Ontario | Ontario legal information',
@@ -11,11 +10,11 @@ const translations = {
     close: 'Close',
     textSizeLabel: 'Text size', small: 'Small', medium: 'Medium', large: 'Large',
     darkMode: 'Use dark colours', lightMode: 'Use light colours', appearanceTitle: 'Appearance',
-    heroTitle: 'What happened?',
-    searchLabel: 'Describe it in your own words',
-    searchPlaceholder: 'My landlord says they want to move in',
-    searchButton: 'Find help',
-    searchHelper: 'Do not include names, addresses or other personal details. Your search is not saved.',
+    heroTitle: 'Free information about legal problems in Ontario.',
+    heroDescription: 'Reliable, practical, and easy to understand.',
+    searchLabel: 'Tell us what you’re looking for',
+    searchPlaceholder: 'Tell us what you’re looking for',
+    searchButton: 'Search',
     resultsTitle: 'Information for your situation',
     back: 'Back', next: 'Next', moreOptions: 'More options',
     otherOptionsTitle: 'Other options', reviewSteps: 'Review the steps',
@@ -48,7 +47,7 @@ const translations = {
     postalPrefix: 'First 3 characters of your postal code',
     clinicPrefixHint: 'Enter only these 3 characters, not your full postal code or street address.',
     findClinic: 'Find clinics',
-    clinicNotContacted: 'No clinic search has been made.',
+    clinicNotContacted: 'No directory search has been made.',
     accessTitle: 'Display settings',
     accessIntro: 'Choose settings that make this page easier to read.',
     highContrast: 'Increase contrast',
@@ -57,17 +56,17 @@ const translations = {
     underlineLinks: 'Always underline links',
     reduceMotion: 'Reduce motion',
     resetSettings: 'Reset', done: 'Done', accessSaved: 'These settings are saved on this device.',
-    clinicConsentTitle: 'Review the clinic search',
-    clinicConsentIntro: 'Nothing is sent until you approve.',
+    clinicConsentTitle: 'Review the local directory search',
+    clinicConsentIntro: 'This search sends the selected location value, legal topic and language to this Law Guide Ontario website to filter its read-only directory. Nothing is sent to a clinic.',
     destinationLabel: 'Where the search goes', requestLabel: 'What will be sent',
-    sharedTitle: 'Information sent', sharedPrefix: 'First 3 characters of your postal code',
+    sharedTitle: 'Information sent to this website', sharedPrefix: 'First 3 characters of your postal code',
     sharedTopic: 'Housing', sharedLanguage: 'Your language',
     notSharedTitle: 'Information not sent', notSharedName: 'Your name or full address',
     notSharedNarrative: 'Your description or documents', notSharedPrivate: 'Other personal details',
     clinicDeclineNote: 'Close this window to cancel.',
     cancel: 'Cancel', approveLookup: 'Continue',
     packetConfirmTitle: 'Make a printable summary',
-    packetConfirmIntro: 'The summary is created on this device. It is not sent to a clinic.',
+    packetConfirmIntro: 'The summary is created on this device. It is not sent outside this website.',
     packetIncludesPathway: 'The information shown on this page',
     packetIncludesChecklist: 'The items you checked',
     packetIncludesSources: 'Links to the sources',
@@ -86,17 +85,17 @@ const translations = {
     checklistSaved: 'Your checked items have been saved in this browser.',
     clinicPrefixError: 'Enter a valid three-character postal prefix, such as M3J.',
     clinicPreparing: 'Review the information before searching.',
-    clinicWorking: 'Looking for clinic information…',
-    clinicDone: 'Clinic information found.',
+    clinicWorking: 'Searching the local directory…',
+    clinicDone: 'Directory information found.',
     clinicUnavailable: 'The clinic search is not available right now. Try the official directory below.',
-    clinicConsentBlocked: 'The clinic search was not sent because the information could not be checked.',
+    clinicConsentBlocked: 'The directory search was not sent because the information could not be checked.',
     packetBlocked: 'The summary could not be created. Please try again.',
     packetReady: 'Your summary is ready.',
     sourceReviewed: 'Reviewed', sourceOpen: 'Read more',
     sourceNoResults: 'No source links matched this search.',
     directoryLink: 'Find a community legal clinic',
     catchmentWarning: 'Call to ask whether the clinic serves your area and is accepting new clients. Your postal prefix does not confirm this.',
-    clinicFinderService: 'Community legal clinic directory',
+    directoryDestination: 'Law Guide Ontario (this website) — local directory search',
   },
   'fr-CA': {
     pageTitle: 'Law Guide Ontario | Renseignements juridiques en Ontario',
@@ -105,11 +104,11 @@ const translations = {
     close: 'Fermer',
     textSizeLabel: 'Taille du texte', small: 'Petite', medium: 'Moyenne', large: 'Grande',
     darkMode: 'Utiliser les couleurs foncées', lightMode: 'Utiliser les couleurs claires', appearanceTitle: 'Apparence',
-    heroTitle: 'Que s’est-il passé?',
-    searchLabel: 'Décrivez la situation avec vos mots',
-    searchPlaceholder: 'Mon propriétaire dit vouloir emménager',
-    searchButton: 'Trouver de l’aide',
-    searchHelper: 'N’inscrivez aucun nom, adresse ni autre renseignement personnel. Votre recherche n’est pas enregistrée.',
+    heroTitle: 'Des renseignements gratuits sur les problèmes juridiques en Ontario.',
+    heroDescription: 'Fiables, pratiques et faciles à comprendre.',
+    searchLabel: 'Dites-nous ce que vous cherchez',
+    searchPlaceholder: 'Dites-nous ce que vous cherchez',
+    searchButton: 'Recherche',
     resultsTitle: 'Renseignements pour votre situation',
     back: 'Retour', next: 'Suivant', moreOptions: 'Autres options',
     otherOptionsTitle: 'Autres options', reviewSteps: 'Revoir les étapes',
@@ -142,7 +141,7 @@ const translations = {
     postalPrefix: 'Les 3 premiers caractères de votre code postal',
     clinicPrefixHint: 'Entrez seulement ces 3 caractères, pas votre code postal complet ni votre adresse.',
     findClinic: 'Trouver des cliniques',
-    clinicNotContacted: 'Aucune recherche de clinique n’a été effectuée.',
+    clinicNotContacted: 'Aucune recherche dans le répertoire n’a été effectuée.',
     accessTitle: 'Paramètres d’affichage',
     accessIntro: 'Choisissez les paramètres qui facilitent la lecture.',
     highContrast: 'Augmenter le contraste',
@@ -151,10 +150,10 @@ const translations = {
     underlineLinks: 'Toujours souligner les liens',
     reduceMotion: 'Réduire les animations',
     resetSettings: 'Réinitialiser', done: 'Terminé', accessSaved: 'Ces paramètres sont enregistrés sur cet appareil.',
-    clinicConsentTitle: 'Vérifier la recherche de clinique',
-    clinicConsentIntro: 'Aucun renseignement ne sera transmis sans votre approbation.',
+    clinicConsentTitle: 'Vérifier la recherche dans le répertoire local',
+    clinicConsentIntro: 'Cette recherche transmet la valeur de localisation, le sujet juridique et la langue à ce site Law Guide Ontario pour filtrer son répertoire en lecture seule. Aucun renseignement n’est envoyé à une clinique.',
     destinationLabel: 'Où la recherche est envoyée', requestLabel: 'Renseignements transmis',
-    sharedTitle: 'Renseignements transmis', sharedPrefix: 'Les 3 premiers caractères du code postal',
+    sharedTitle: 'Renseignements transmis à ce site', sharedPrefix: 'Les 3 premiers caractères du code postal',
     sharedTopic: 'Logement', sharedLanguage: 'Votre langue',
     notSharedTitle: 'Renseignements non transmis', notSharedName: 'Votre nom ou votre adresse complète',
     notSharedNarrative: 'Votre description ou vos documents', notSharedPrivate: 'Autres renseignements personnels',
@@ -180,17 +179,17 @@ const translations = {
     checklistSaved: 'Les éléments cochés ont été enregistrés dans ce navigateur.',
     clinicPrefixError: 'Entrez un préfixe postal valide de trois caractères, par exemple M3J.',
     clinicPreparing: 'Vérifiez les renseignements avant la recherche.',
-    clinicWorking: 'Recherche de renseignements sur les cliniques…',
-    clinicDone: 'Renseignements sur les cliniques trouvés.',
+    clinicWorking: 'Recherche dans le répertoire local…',
+    clinicDone: 'Renseignements trouvés dans le répertoire.',
     clinicUnavailable: 'La recherche de clinique n’est pas disponible. Essayez le répertoire officiel ci-dessous.',
-    clinicConsentBlocked: 'La recherche n’a pas été transmise, car les renseignements n’ont pas pu être vérifiés.',
+    clinicConsentBlocked: 'La recherche dans le répertoire n’a pas été envoyée, car les renseignements n’ont pas pu être vérifiés.',
     packetBlocked: 'Le résumé n’a pas pu être créé. Réessayez.',
     packetReady: 'Votre résumé est prêt.',
     sourceReviewed: 'Révisé', sourceOpen: 'En savoir plus',
     sourceNoResults: 'Aucun lien ne correspond à cette recherche.',
     directoryLink: 'Trouver une clinique juridique communautaire',
     catchmentWarning: 'Téléphonez pour vérifier si la clinique dessert votre secteur et accepte de nouveaux clients. Votre préfixe postal ne le confirme pas.',
-    clinicFinderService: 'Répertoire des cliniques juridiques communautaires',
+    directoryDestination: 'Law Guide Ontario (ce site) — recherche dans le répertoire local',
   }
 };
 
@@ -200,11 +199,7 @@ let activeTrigger = null;
 let lastPathway = null;
 let lastSources = [];
 let pendingClinicPayload = null;
-let referralRecipients = new Map();
-let referralReady = false;
 let lastClinicResponse = null;
-let selectedReferralClinic = null;
-let pendingReferralKey = null;
 let currentLegalTopic = 'housing';
 let currentTopicLabel = '';
 
@@ -568,6 +563,16 @@ async function runSearch(queryOverride = '') {
   }
 }
 
+document.querySelectorAll('[data-example-query]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const searchInput = byId('search-input');
+    searchInput.value = button.dataset.exampleQuery || '';
+    searchInput.focus();
+    const reduceMotion = root.dataset.motion === 'on' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    searchInput.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+  });
+});
+
 byId('search-form').addEventListener('submit', (event) => {
   event.preventDefault();
   runSearch();
@@ -650,14 +655,14 @@ byId('clinic-form').addEventListener('submit', (event) => {
     showStatus(byId('clinic-status'), byLocation ? (locale === 'fr-CA' ? 'Entrez au moins deux caractères.' : 'Enter at least two characters.') : text('clinicPrefixError'), true);
     return;
   }
-  if (!clinicFinderUrl || containsIdentifyingPattern(value)) {
+  if (containsIdentifyingPattern(value)) {
     showStatus(byId('clinic-status'), text('clinicUnavailable'), true);
     return;
   }
   pendingClinicPayload = byLocation
     ? { location_query: value, legal_topic: selectedTopic(), locale }
     : { postal_prefix: value, legal_topic: selectedTopic(), locale };
-  byId('clinic-origin').textContent = text('clinicFinderService');
+  byId('directory-destination').textContent = text('directoryDestination');
   const locationLabel = byLocation ? (locale === 'fr-CA' ? 'Recherche' : 'Search') : (locale === 'fr-CA' ? 'Préfixe postal' : 'Postal prefix');
   const topicLabel = locale === 'fr-CA' ? 'Sujet' : 'Topic';
   const languageLabel = locale === 'fr-CA' ? 'Langue' : 'Language';
@@ -680,10 +685,16 @@ function renderClinicResponse(data) {
     card.className = 'clinic-result-card';
     appendTextElement(card, 'h3', clinic.name);
     appendTextElement(card, 'p', clinic.address);
-    const phone = document.createElement('a');
-    phone.href = `tel:${clinic.phone}`;
-    phone.textContent = clinic.phone_display;
-    card.append(phone);
+    if (clinic.phone_display) {
+      if (clinic.phone) {
+        const phone = document.createElement('a');
+        phone.href = `tel:${clinic.phone}`;
+        phone.textContent = clinic.phone_display;
+        card.append(phone);
+      } else {
+        appendTextElement(card, 'p', clinic.phone_display);
+      }
+    }
     const link = document.createElement('a');
     link.href = clinic.url;
     link.target = '_blank';
@@ -692,15 +703,6 @@ function renderClinicResponse(data) {
     card.append(link);
     appendTextElement(card, 'p', clinic.services);
     appendTextElement(card, 'small', clinic.languages);
-    if (referralReady && referralRecipients.has(clinic.clinic_id)) {
-      const referralButton = document.createElement('button');
-      referralButton.type = 'button'; referralButton.className = 'secondary-button';
-      referralButton.textContent = locale === 'fr-CA' ? 'Demander une orientation' : 'Request referral';
-      referralButton.addEventListener('click', () => openReferralDialog(clinic));
-      card.append(referralButton);
-    } else {
-      appendTextElement(card, 'p', locale === 'fr-CA' ? 'La demande d’orientation sécurisée n’est pas configurée pour cette clinique. Communiquez directement avec elle.' : 'Secure referral submission is not configured for this clinic. Contact the clinic directly.', 'field-hint');
-    }
     container.append(card);
   }
   const directory = document.createElement('a');
@@ -713,65 +715,6 @@ function renderClinicResponse(data) {
   appendTextElement(container, 'p', text('catchmentWarning'), 'field-hint');
 }
 
-async function loadReferralConfiguration() {
-  try {
-    const response = await fetch('/api/referrals/status', { credentials: 'same-origin', cache: 'no-store' });
-    if (!response.ok) return;
-    const data = await response.json();
-    referralRecipients = new Map((data.available_recipients || []).map((item) => [item.id, item.name]));
-    referralReady = Boolean(data.configured && referralRecipients.size);
-    if (lastClinicResponse) renderClinicResponse(lastClinicResponse);
-  } catch (_) { referralReady = false; }
-}
-function openReferralDialog(clinic) {
-  if (!referralReady || !referralRecipients.has(clinic.clinic_id)) return;
-  selectedReferralClinic = clinic;
-  pendingReferralKey = crypto.randomUUID();
-  byId('referral-recipient').textContent = `${clinic.name} — ${clinic.address}`;
-  byId('referral-full-name').value = byId('intake-full-name').value.trim();
-  byId('referral-email').value = byId('intake-email').value.trim();
-  byId('referral-phone').value = byId('intake-phone').value.trim();
-  byId('referral-summary').value = '';
-  byId('referral-consent').checked = false;
-  showStatus(byId('referral-status'), '');
-  openDialog('referral-dialog', document.activeElement);
-}
-byId('referral-contact-method').addEventListener('change', () => {
-  const emailRequired = byId('referral-contact-method').value === 'email';
-  byId('referral-email').required = emailRequired;
-  byId('referral-phone').required = !emailRequired;
-});
-byId('referral-form').addEventListener('submit', async (event) => {
-  event.preventDefault();
-  if (!selectedReferralClinic || !pendingReferralKey || !byId('referral-consent').checked) {
-    showStatus(byId('referral-status'), locale === 'fr-CA' ? 'Choisissez une clinique et donnez votre consentement.' : 'Select a clinic and provide consent.', true);
-    return;
-  }
-  const submit = byId('submit-referral'); submit.disabled = true;
-  showStatus(byId('referral-status'), locale === 'fr-CA' ? 'Transmission sécurisée en cours…' : 'Sending securely…');
-  try {
-    const response = await fetch('/api/referrals', {
-      method: 'POST', credentials: 'same-origin', cache: 'no-store',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({
-        recipient_id: selectedReferralClinic.clinic_id, consent: true, consent_version: '2026-12-17-v1',
-        idempotency_key: pendingReferralKey, locale, legal_topic: selectedTopic(),
-        full_name: byId('referral-full-name').value.trim(), email: byId('referral-email').value.trim(),
-        phone: byId('referral-phone').value.trim(), preferred_contact: byId('referral-contact-method').value,
-        summary: byId('referral-summary').value.trim(),
-      }),
-    });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(result.error || (locale === 'fr-CA' ? 'La demande n’a pas été confirmée.' : 'The referral was not confirmed.'));
-    if (result.status !== 'accepted' || !result.receipt_id) throw new Error(locale === 'fr-CA' ? 'Aucun reçu de confirmation n’a été retourné.' : 'No confirmation receipt was returned.');
-    showStatus(byId('referral-status'), locale === 'fr-CA' ? `Demande acceptée. Reçu : ${result.receipt_id}` : `Request accepted. Receipt: ${result.receipt_id}`);
-    pendingReferralKey = null;
-    submit.disabled = true;
-  } catch (error) {
-    showStatus(byId('referral-status'), error.message, true);
-  } finally { if (pendingReferralKey) submit.disabled = false; }
-});
-loadReferralConfiguration();
 byId('approve-clinic').addEventListener('click', async () => {
   const payload = pendingClinicPayload;
   const validKeys = payload && (Object.keys(payload).sort().join(',') === 'legal_topic,locale,postal_prefix' || Object.keys(payload).sort().join(',') === 'legal_topic,locale,location_query');
@@ -783,13 +726,13 @@ byId('approve-clinic').addEventListener('click', async () => {
   closeDialog(byId('clinic-dialog'));
   showStatus(byId('clinic-status'), text('clinicWorking'));
   try {
-    const endpoint = Object.prototype.hasOwnProperty.call(payload, 'location_query') ? '/api/search' : '/api/lookup';
-    const response = await fetch(`${clinicFinderUrl.replace(/\/$/, '')}${endpoint}`, {
+    const endpoint = Object.prototype.hasOwnProperty.call(payload, 'location_query') ? '/api/clinic-directory/search' : '/api/clinic-directory/lookup';
+    const response = await fetch(endpoint, {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      credentials: 'omit', cache: 'no-store', body: JSON.stringify(payload),
+      credentials: 'same-origin', cache: 'no-store', body: JSON.stringify(payload),
     });
     const result = await response.json();
-    if (!response.ok) throw new Error(result.detail || text('clinicUnavailable'));
+    if (!response.ok) throw new Error(result.error || result.detail || text('clinicUnavailable'));
     renderClinicResponse(result);
   } catch (_) {
     showStatus(byId('clinic-status'), text('clinicUnavailable'), true);
@@ -856,7 +799,7 @@ function renderPrintablePacket(payload, printWindow, includePrivate = false) {
   const title = escapeHtml(payload.pathway_title || lastPathway?.title || (locale === 'fr-CA' ? 'Résumé juridique' : 'Legal information summary'));
   const summary = escapeHtml(payload.summary || (locale === 'fr-CA' ? 'Résumé informatif préparé à partir du guide affiché.' : 'An information summary prepared from the guide shown on this page.')).replace(/\n/g, '<br>');
   const privateSection = privateRows ? `<h2>${locale === 'fr-CA' ? 'Renseignements privés fournis' : 'Private details provided'}</h2><p>${locale === 'fr-CA' ? 'Ces renseignements ont été ajoutés à votre demande. Conservez le document en lieu sûr.' : 'These details were included at your request. Keep this document secure.'}</p><table>${privateRows}</table>` : '';
-  const html = `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>body{font:16px/1.55 system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1rem;color:#172b3a}h1,h2{line-height:1.25}h2{margin-top:1.8rem}p,li{max-width:75ch}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:.55rem;border-bottom:1px solid #bbb}th{width:30%}a{color:#064c75}header{border-bottom:2px solid #08679f;padding-bottom:1rem}.notice{margin-top:2rem;padding-top:.75rem;border-top:1px solid #bbb;color:#475b69;font-size:.9rem}.print-action{margin:1rem 0;padding:.6rem 1rem;font:inherit}@media print{body{margin:0 auto}.print-action{display:none}a{color:inherit;text-decoration:none}}</style></head><body><header><h1>${title}</h1><p>${locale === 'fr-CA' ? 'Law Guide Ontario — renseignements juridiques généraux' : 'Law Guide Ontario — general legal information'}</p><p>${new Date().toLocaleDateString(locale)}</p></header><section><h2>${locale === 'fr-CA' ? 'Résumé' : 'Summary'}</h2><p>${summary}</p></section>${checklistRows ? `<section><h2>${locale === 'fr-CA' ? 'Documents à rassembler' : 'Documents to gather'}</h2><ul>${checklistRows}</ul></section>` : ''}${nextSteps ? `<section><h2>${locale === 'fr-CA' ? 'Prochaines étapes' : 'Next steps'}</h2><ul>${nextSteps}</ul></section>` : ''}${privateSection}${sourceRows ? `<section><h2>${locale === 'fr-CA' ? 'Sources' : 'Sources'}</h2><ul>${sourceRows}</ul></section>` : ''}<p class="notice">${locale === 'fr-CA' ? 'Ce document présente des renseignements généraux et ne constitue pas un avis juridique. Vérifiez les règles, délais et ressources à jour auprès des sources officielles ou d’un professionnel du droit.' : 'This document provides general information, not legal advice. Confirm current rules, deadlines and resources with official sources or a legal professional.'}</p><p class="notice">${locale === 'fr-CA' ? 'La boîte de dialogue d’impression s’ouvrira. Choisissez Enregistrer au format PDF.' : 'The print dialog will open. Choose Save as PDF.'}</p></body></html>`;
+  const html = `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>body{font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",sans-serif;max-width:850px;margin:2rem auto;padding:0 1rem;color:#1d1d1f}h1,h2{line-height:1.25}h2{margin-top:1.8rem}p,li{max-width:75ch}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:.55rem;border-bottom:1px solid #bbb}th{width:30%}a{color:#0066cc}header{border-bottom:1px solid #d2d2d7;padding-bottom:1rem}.notice{margin-top:2rem;padding-top:.75rem;border-top:1px solid #bbb;color:#636366;font-size:.9rem}.print-action{margin:1rem 0;padding:.6rem 1rem;font:inherit}@media print{body{margin:0 auto}.print-action{display:none}a{color:inherit;text-decoration:none}}</style></head><body><header><h1>${title}</h1><p>${locale === 'fr-CA' ? 'Law Guide Ontario — renseignements juridiques généraux' : 'Law Guide Ontario — general legal information'}</p><p>${new Date().toLocaleDateString(locale)}</p></header><section><h2>${locale === 'fr-CA' ? 'Résumé' : 'Summary'}</h2><p>${summary}</p></section>${checklistRows ? `<section><h2>${locale === 'fr-CA' ? 'Documents à rassembler' : 'Documents to gather'}</h2><ul>${checklistRows}</ul></section>` : ''}${nextSteps ? `<section><h2>${locale === 'fr-CA' ? 'Prochaines étapes' : 'Next steps'}</h2><ul>${nextSteps}</ul></section>` : ''}${privateSection}${sourceRows ? `<section><h2>${locale === 'fr-CA' ? 'Sources' : 'Sources'}</h2><ul>${sourceRows}</ul></section>` : ''}<p class="notice">${locale === 'fr-CA' ? 'Ce document présente des renseignements généraux et ne constitue pas un avis juridique. Vérifiez les règles, délais et ressources à jour auprès des sources officielles ou d’un professionnel du droit.' : 'This document provides general information, not legal advice. Confirm current rules, deadlines and resources with official sources or a legal professional.'}</p><p class="notice">${locale === 'fr-CA' ? 'La boîte de dialogue d’impression s’ouvrira. Choisissez Enregistrer au format PDF.' : 'The print dialog will open. Choose Save as PDF.'}</p></body></html>`;
   printWindow.addEventListener('load', () => printWindow.print(), { once: true });
   printWindow.document.open();
   printWindow.document.write(html);
@@ -959,7 +902,6 @@ function renderAgentInspector(snapshot) {
   byId('inspector-router').textContent = snapshot.router
     ? `${snapshot.router.provider} — ${snapshot.router.model}`
     : (locale === 'fr-CA' ? 'Non configuré' : 'Not configured');
-  byId('inspector-origins').textContent = (snapshot.approvals || []).join(', ') || (locale === 'fr-CA' ? 'Aucune' : 'None');
   const list = byId('inspector-log');
   list.replaceChildren();
   const entries = (snapshot.log || []).slice(-20).reverse();
@@ -1254,81 +1196,6 @@ byId('clear-inference').addEventListener('click', () => {
   showStatus(byId('inference-status'), locale === 'fr-CA' ? 'Le profil de modèle et la clé ont été supprimés de ce navigateur.' : 'The model profile and key were deleted from this browser.');
   renderAgentInspector(agentRuntime.snapshot());
 });
-function renderMcpConnections() {
-  const list = byId('mcp-connection-list');
-  list.replaceChildren();
-  const connections = agentRuntime.listMcpCredentials();
-  if (!connections.length) {
-    const item = document.createElement('li');
-    item.textContent = locale === 'fr-CA' ? 'Aucun justificatif enregistré.' : 'No saved credentials.';
-    list.append(item);
-    return;
-  }
-  for (const connection of connections) {
-    const item = document.createElement('li');
-    const detail = document.createElement('span');
-    detail.textContent = `${connection.serverUrl} (${connection.type})`;
-    const remove = document.createElement('button');
-    remove.type = 'button'; remove.className = 'text-button';
-    remove.textContent = locale === 'fr-CA' ? 'Supprimer' : 'Remove';
-    remove.addEventListener('click', () => {
-      agentRuntime.removeMcpCredential(connection.serverUrl);
-      renderMcpConnections();
-      showStatus(byId('mcp-auth-status'), locale === 'fr-CA' ? 'Connexion supprimée.' : 'Connection removed.');
-    });
-    item.append(detail, remove); list.append(item);
-  }
-}
-function renderPeerLinkSettings() {
-  const link = agentRuntime.currentPeerLink('ontario_justice', 'clinic_directory');
-  byId('peer-link-url').value = link || '';
-}
-byId('save-peer-link').addEventListener('click', () => {
-  try {
-    const saved = agentRuntime.setPeerLinkOverride('ontario_justice', 'clinic_directory', byId('peer-link-url').value);
-    showStatus(byId('peer-link-status'), locale === 'fr-CA' ? `Lien enregistré : ${saved.target}. Le consentement sera demandé avant tout contact.` : `Peer link saved: ${saved.target}. Consent will be requested before any contact.`);
-  } catch (error) { showStatus(byId('peer-link-status'), error.message, true); }
-});
-byId('reset-peer-link').addEventListener('click', () => {
-  try {
-    const reset = agentRuntime.setPeerLinkOverride('ontario_justice', 'clinic_directory', '');
-    renderPeerLinkSettings();
-    showStatus(byId('peer-link-status'), locale === 'fr-CA' ? 'Lien publié rétabli.' : 'Published peer link restored.');
-  } catch (error) { showStatus(byId('peer-link-status'), error.message, true); }
-});
-byId('save-mcp-token').addEventListener('click', () => {
-  try {
-    agentRuntime.setMcpBearer(byId('mcp-server-url').value, byId('mcp-bearer-token').value);
-    byId('mcp-bearer-token').value = '';
-    showStatus(byId('mcp-auth-status'), locale === 'fr-CA' ? 'Le jeton est enregistré pour cette URL de serveur.' : 'The token is saved for this exact server URL.');
-    renderMcpConnections();
-  } catch (error) { showStatus(byId('mcp-auth-status'), error.message, true); }
-});
-byId('remove-mcp-token').addEventListener('click', () => {
-  try {
-    agentRuntime.removeMcpCredential(byId('mcp-server-url').value);
-    byId('mcp-bearer-token').value = '';
-    showStatus(byId('mcp-auth-status'), locale === 'fr-CA' ? 'Le justificatif MCP a été supprimé.' : 'The MCP credential was removed.');
-    renderMcpConnections();
-  } catch (error) { showStatus(byId('mcp-auth-status'), error.message, true); }
-});
-byId('connect-mcp-oauth').addEventListener('click', async () => {
-  try {
-    await agentRuntime.startMcpOAuth({
-      serverUrl: byId('mcp-server-url').value,
-      authorizationUrl: byId('mcp-auth-url').value,
-      tokenUrl: byId('mcp-token-url').value,
-      clientId: byId('mcp-client-id').value,
-      scopes: byId('mcp-scopes').value,
-    });
-    renderMcpConnections();
-  } catch (error) { showStatus(byId('mcp-auth-status'), error.message, true); }
-});
-byId('clear-peer-approvals').addEventListener('click', () => {
-  agentRuntime.clearApprovals();
-  renderAgentInspector(agentRuntime.snapshot());
-});
-
 byId('assistant-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const question = byId('assistant-question').value.trim();
@@ -1356,8 +1223,6 @@ agentRuntime = window.AgentRuntime.createRuntime({ ...(window.LawGuideAgentRunti
   onStatus: (message, isError) => showStatus(byId('assistant-status'), message, Boolean(isError)),
   onReady: (snapshot) => {
     renderAgentInspector(snapshot);
-    renderMcpConnections();
-    renderPeerLinkSettings();
   },
   onLog: (entry, snapshot) => renderAgentInspector(snapshot),
   confirmPeerContact: askForPeerConsent,
@@ -1370,7 +1235,7 @@ agentRuntime = window.AgentRuntime.createRuntime({ ...(window.LawGuideAgentRunti
     return renderPrintablePacket(payload, printWindow, byId('packet-include-private').checked);
   },
 }});
-agentRuntime.initialize().then(() => { renderAgentInspector(agentRuntime.snapshot()); renderMcpConnections(); renderPeerLinkSettings(); });
+agentRuntime.initialize().then(() => { renderAgentInspector(agentRuntime.snapshot()); });
 
 loadPreferences();
 applyLanguage();

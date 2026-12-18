@@ -4,7 +4,6 @@
 
   const PROFILE_KEY = 'lgo-agent-profile-v1';
   const MCP_CREDENTIALS_KEY = 'lgo-mcp-credentials-v1';
-  const PEER_LINK_OVERRIDES_KEY = 'lgo-peer-link-overrides-v1';
   const MAX_STEPS = 18;
   const MAX_DEPTH = 5;
   const MAX_INVOCATIONS = 24;
@@ -395,6 +394,11 @@
       effect: 'read',
       inputSchema: { type: 'object', properties: { legal_topic: { type: 'string', enum: ['housing', 'employment', 'family', 'income-assistance', 'consumer'] }, issue_type: { type: 'string', minLength: 1, maxLength: 80 }, locale: { type: 'string', enum: ['en-CA', 'fr-CA'] } }, required: ['legal_topic', 'issue_type', 'locale'], additionalProperties: false }
     },
+    search_clinic_directory: {
+      description: 'Search the read-only Ontario clinic directory hosted inside Law Guide Ontario. Do not submit contact details or case information.',
+      effect: 'read',
+      inputSchema: { type: 'object', properties: { postal_prefix: { type: 'string', pattern: '^[A-Za-z]\\d[A-Za-z]$' }, location_query: { type: 'string', minLength: 2, maxLength: 80 }, legal_topic: { type: 'string', enum: ['housing', 'employment', 'family', 'income-assistance', 'consumer'] }, locale: { type: 'string', enum: ['en-CA', 'fr-CA'] } }, required: ['legal_topic', 'locale'], additionalProperties: false }
+    },
     calculate_legal_deadline: {
       description: 'Calculate a preliminary date estimate for an N12 notice, ESA claim, or Ontario Works / ODSP review or appeal.',
       effect: 'read',
@@ -406,7 +410,7 @@
       inputSchema: { type: 'object', properties: { pathway_title: { type: 'string', minLength: 1, maxLength: 180 }, required_docs: { type: 'array', items: { type: 'string', maxLength: 180 }, maxItems: 20 }, next_steps: { type: 'array', items: { type: 'string', maxLength: 240 }, maxItems: 12 }, locale: { type: 'string', enum: ['en-CA', 'fr-CA'] } }, required: ['pathway_title', 'required_docs', 'next_steps', 'locale'], additionalProperties: false }
     },
     prepare_printable_packet: {
-      description: 'Prepare a local printable legal information packet. This does not submit a referral to a clinic.',
+      description: 'Prepare a local printable legal information packet. This does not send information outside Law Guide Ontario.',
       effect: 'irreversible',
       inputSchema: { type: 'object', properties: { pathway_title: { type: 'string', minLength: 1, maxLength: 180 }, summary: { type: 'string', maxLength: 1800 }, locale: { type: 'string', enum: ['en-CA', 'fr-CA'] } }, required: ['pathway_title', 'summary', 'locale'], additionalProperties: false }
     }
@@ -425,6 +429,21 @@
         const fetched = await requestFirstParty('/api/pathway', { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(args) }, context.budget);
         const data = JSON.parse(fetched.bodyText);
         if (!fetched.response.ok) throw new Error(data.error || 'The guided pathway could not be loaded.');
+        return data;
+      },
+      search_clinic_directory: async (args, context) => {
+        const hasPrefix = typeof args.postal_prefix === 'string' && args.postal_prefix.trim().length > 0;
+        const hasLocation = typeof args.location_query === 'string' && args.location_query.trim().length > 0;
+        if (hasPrefix === hasLocation) throw new Error('Provide either a three-character postal prefix or a city, region or clinic name.');
+        const value = hasPrefix ? args.postal_prefix.trim().toUpperCase() : args.location_query.trim();
+        if (containsPII(value)) throw new Error('Use a city, region or three-character postal prefix, not personal information.');
+        const endpoint = hasPrefix ? '/api/clinic-directory/lookup' : '/api/clinic-directory/search';
+        const body = hasPrefix
+          ? { postal_prefix: value, legal_topic: args.legal_topic, locale: args.locale }
+          : { location_query: value, legal_topic: args.legal_topic, locale: args.locale };
+        const fetched = await requestFirstParty(endpoint, { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(body) }, context.budget);
+        const data = JSON.parse(fetched.bodyText);
+        if (!fetched.response.ok) throw new Error(data.error || 'The local clinic directory could not be searched.');
         return data;
       },
       calculate_legal_deadline: async (args, context) => {
@@ -457,7 +476,6 @@
     let manifest = null;
     let links = { version: 1, networks: {} };
     let publishedLinks = { version: 1, networks: {} };
-    let userManagedOrigins = new Set();
     let activeNetwork = null;
     let activeNetworkContext = null;
     let initializationError = null;
@@ -579,40 +597,6 @@
       try { value = JSON.parse(fetched.bodyText); } catch (_) { throw new Error('The published agent resource did not return valid JSON.'); }
       return withMetadata ? { value, requestedUrl: parsed.href, finalUrl: finalUrl.href } : value;
     }
-    function getPeerLinkOverrides() {
-      try {
-        const value = JSON.parse(global.localStorage.getItem(PEER_LINK_OVERRIDES_KEY) || '{}');
-        return isObject(value) ? value : {};
-      } catch (_) { return {}; }
-    }
-    function setPeerLinkOverride(networkName, linkName, target) {
-      if (networkName !== 'ontario_justice' || linkName !== 'clinic_directory') throw new Error('Only the published clinic-directory peer link can be overridden here.');
-      const overrides = getPeerLinkOverrides();
-      if (!target) {
-        delete overrides[networkName]?.[linkName];
-        if (overrides[networkName] && !Object.keys(overrides[networkName]).length) delete overrides[networkName];
-        global.localStorage.setItem(PEER_LINK_OVERRIDES_KEY, JSON.stringify(overrides));
-        userManagedOrigins = new Set(Object.values(overrides).flatMap((items) => Object.values(items).map((value) => new URL(value, runtimeBaseUrl).origin)));
-        if (links.networks[networkName]) links.networks[networkName][linkName] = publishedLinks.networks?.[networkName]?.[linkName];
-        sessionApprovals.clear();
-        return { target: links.networks[networkName]?.[linkName] || null, overridden: false };
-      }
-      const candidate = { version: 1, networks: { [networkName]: { [linkName]: target.trim() } } };
-      const errors = validateLinks(candidate, runtimeBaseUrl.href);
-      if (errors.length) throw new Error(errors.join(' '));
-      const parsed = new URL(target.trim(), runtimeBaseUrl);
-      if (!/^\/agents\/clinic_finder\/?$/.test(parsed.pathname.replace(/\/$/, '')) && !/\/agents\/clinic_finder$/.test(parsed.pathname)) throw new Error('The clinic peer URL must point to an /agents/clinic_finder network.');
-      overrides[networkName] = { ...(overrides[networkName] || {}), [linkName]: parsed.href };
-      global.localStorage.setItem(PEER_LINK_OVERRIDES_KEY, JSON.stringify(overrides));
-      links.networks[networkName] = { ...(links.networks[networkName] || {}), [linkName]: parsed.href };
-      userManagedOrigins.add(parsed.origin);
-      sessionApprovals.delete(parsed.origin);
-      log('peer_link_updated', { network: networkName, link: linkName, origin: parsed.origin });
-      return { target: parsed.href, overridden: true };
-    }
-    function currentPeerLink(networkName, linkName) {
-      return links.networks?.[networkName]?.[linkName] || null;
-    }
     function listMcpCredentials() {
       return Object.entries(getMcpCredentials()).map(([serverUrl, profile]) => ({
         serverUrl, type: profile.type || 'bearer', expiresAt: profile.expires_at || null,
@@ -629,14 +613,6 @@
         if (manifestErrors.length) throw new Error(manifestErrors.join(' '));
         publishedLinks = await loadJson('/links.json', 'Load this site\'s public peer-network links.');
         links = structuredClone(publishedLinks);
-        const overrides = getPeerLinkOverrides();
-        for (const [networkName, networkLinks] of Object.entries(overrides)) {
-          if (!links.networks[networkName]) links.networks[networkName] = {};
-          Object.assign(links.networks[networkName], networkLinks);
-          for (const target of Object.values(networkLinks)) {
-            try { userManagedOrigins.add(new URL(target, runtimeBaseUrl).origin); } catch (_) { /* validation below reports it */ }
-          }
-        }
         const linkErrors = validateLinks(links, runtimeBaseUrl.href);
         if (linkErrors.length) throw new Error(linkErrors.join(' '));
         const entry = manifest.networks.find((item) => item.name === 'ontario_justice');
@@ -660,7 +636,7 @@
     async function ensurePeerConsent(origin, purpose, destination) {
       if (origin === runtimeOrigin) return;
       const policyOrigins = manifest?.peer_policy?.allow_origins || [];
-      if (!policyOrigins.includes(origin) && !userManagedOrigins.has(origin)) throw new Error(`This site policy does not permit contact with ${origin}. Add the peer explicitly in Assistant settings first.`);
+      if (!policyOrigins.includes(origin)) throw new Error(`This site policy does not permit contact with ${origin}.`);
       if (sessionApprovals.has(origin)) return;
       if (!ui.confirmPeerContact) throw new Error(`Contact with ${origin} was stopped because no consent interface is available.`);
       const approved = await ui.confirmPeerContact({ origin, destination, purpose });
@@ -715,7 +691,7 @@
       if (mcpToolCache.has(cacheKey)) return mcpToolCache.get(cacheKey);
       if (!serverUrl.pathname.split('/').includes('mcp') && !serverUrl.hostname.split('.').includes('mcp')) throw new Error(`The MCP endpoint ${serverUrl.href} does not use a canonical MCP path.`);
       if (serverUrl.protocol !== 'https:' && !['localhost', '127.0.0.1', '[::1]'].includes(serverUrl.hostname)) throw new Error('MCP endpoints must use HTTPS outside local development.');
-      if (serverUrl.origin !== runtimeOrigin) await ensurePeerConsent(serverUrl.origin, 'Discover read-only clinic-directory tools at this MCP endpoint.', serverUrl.href);
+      if (serverUrl.origin !== runtimeOrigin) await ensurePeerConsent(serverUrl.origin, 'Discover tools published by this MCP endpoint.', serverUrl.href);
       const init = await mcpRequest(serverUrl, { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'Law Guide Ontario browser runtime', version: '1.1.0' } } }, false, budget);
       if (init.error) throw new Error(init.error.message || 'The MCP service could not be initialized.');
       await mcpRequest(serverUrl, { jsonrpc: '2.0', method: 'notifications/initialized', params: {} }, true, budget);
@@ -1013,8 +989,6 @@
       providers: PROVIDERS,
       setMcpBearer,
       startMcpOAuth,
-      setPeerLinkOverride,
-      currentPeerLink,
       listMcpCredentials,
       snapshot,
       validateNetwork,
