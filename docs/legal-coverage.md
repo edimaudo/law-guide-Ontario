@@ -1,92 +1,52 @@
-# Legal information coverage and source register
+# Legal sources and issue coverage
 
-**Corpus version:** `2026-12-15.4`  
-**Index review date:** 15 December 2026  
-**Supported issues:** N12 landlord/purchaser personal use; housing repairs; rent arrears/N4; rent increases; unpaid wages; termination/layoff; workplace harassment; unsafe work / health and safety; separation/divorce; family safety; Ontario Works/ODSP applications and decision review; consumer product/refund disputes; debt collection; Small Claims Court debt claims; scams and identity theft  
-**Locales:** `en-CA`, `fr-CA`
+Reviewed: 18 December 2026
 
-This is a deliberately limited legal-information collection, not a general Ontario legal database. Each local pathway is scoped to a specific issue and provides plain-language orientation, practical records to gather and source links. Unsupported or high-risk issues return an explicit no-verified-source response. The date calculators are preliminary arithmetic checks, not legal advice or a determination that a notice or claim is valid. The Small Claims Court Defence estimate applies only to an Ontario Small Claims Court claim and adds 20 calendar days to the date served. The source-check date is not a substitute for independent review by an Ontario legal professional.
+## Source policy
 
-## English (`en-CA`)
+Law Guide Ontario uses Steps to Justice only as a user-interface, user-experience and information-architecture reference. It is not a legal source. No Steps to Justice page is used as a legal citation, pathway source, source link, or substantive basis for legal guidance.
 
-| Source | Publisher | URL |
-|---|---|---|
-| Can I be evicted if my landlord wants to move in? | Steps to Justice / CLEO | https://stepstojustice.ca/questions/housing-law/can-i-be-evicted-if-my-landlord-wants-move/ |
-| 1. Check for problems with the notice | Steps to Justice / CLEO | https://stepstojustice.ca/steps/housing-law/1-check-problems-notice/ |
-| 2. Look at the landlord's declaration | Steps to Justice / CLEO | https://stepstojustice.ca/steps/housing-law/2-look-landlords-affidavit/ |
-| 3. Prove that your landlord is not acting in good faith | Steps to Justice / CLEO | https://stepstojustice.ca/steps/housing-law/3-prove-your-landlord-not-acting-good-faith/ |
-| Instructions: N12 Notice — Landlord, Purchaser or Family Member Requires the Rental Unit | Landlord and Tenant Board | https://tribunalsontario.ca/documents/ltb/Notices%20of%20Termination%20%26%20Instructions/N12_Instructions.html |
-| How a Landlord Can End a Tenancy | Landlord and Tenant Board | https://tribunalsontario.ca/documents/ltb/Brochures/How%20a%20Landlord%20Can%20End%20a%20Tenancy%20%28EN%29.html |
-| Interpretation Guideline 12 — Eviction for Personal Use, Demolition, Repairs and Conversion and Tenant Applications for Bad Faith | Landlord and Tenant Board | https://tribunalsontario.ca/documents/ltb/Interpretation%20Guidelines/12%20-%20Eviction%20for%20Personal%20Use.html |
-| Changes for landlords and tenants | Steps to Justice / CLEO | https://stepstojustice.ca/news/new-housing-rules-for-landlords-and-tenants/ |
+Legal references shown by the application are selected from official sources:
 
-## French (`fr-CA`)
+1. Ontario e-Laws for Ontario statutes and regulations.
+2. Tribunals Ontario and Ontario courts for tribunal rules, forms, procedures and official guidance.
+3. Government of Ontario ministries and agencies for program rules and administrative processes.
+4. Justice Laws Website and other Government of Canada agencies for applicable federal law and official processes.
 
-| Source | Publisher | URL |
-|---|---|---|
-| Puis-je être expulsé si mon propriétaire veut emménager dans mon logement? | Justice pas-à-pas / CLEO | https://stepstojustice.ca/fr/questions/housing-law/puis-je-etre-expulse-si-mon-proprietaire-veut-emmenager-dans-mon-logement/ |
-| Directives : avis N12 — usage du logement par le propriétaire, un acheteur ou un membre de la famille | Landlord and Tenant Board | https://tribunalsontario.ca/documents/cli/Notices%20of%20Termination%20%26%20Instructions%20%28fr%29/N12_Instructions_FR.html |
-| 2. Examinez la déclaration du propriétaire | Justice pas-à-pas / CLEO | https://stepstojustice.ca/fr/steps/housing-law/2-examinez-la-declaration-du-proprietaire/ |
-| 3. Prouvez que votre propriétaire n'agit pas de bonne foi | Justice pas-à-pas / CLEO | https://stepstojustice.ca/fr/steps/housing-law/3-prouvez-que-votre-proprietaire-nagit-pas-de-bonne-foi/ |
-| Modifications législatives apportées à la CLI, en vigueur le 21 septembre 2026 | Tribunals Ontario | https://tm2.tribunalsontario.ca/2026/09/21/cli-point-sur-les-activites-modifications-legislatives-apportees-a-la-cli-en-vigueur-le-21-septembre-2026/ |
-| Liste de contrôle : si vous recevez un avis d'expulsion à l'usage du propriétaire | Justice pas-à-pas / CLEO | https://stepstojustice.ca/wp-content/uploads/Checklist-N12-Landlord-FR.pdf#page=2 |
-| Ligne directrice 12 — Expulsion pour usage personnel, démolition, réparations et changement d’usage | Landlord and Tenant Board | https://tribunalsontario.ca/documents/cli/Interpretation%20Guidelines%20%28fr%29/12%20-%20Expulsion%20pour%20usage%20personnel.html |
+The application maintains separate mappings for the N12 own-use notice and for other recognized issue types. A non-N12 issue cannot fall through to the N12 source collection. Where an issue-specific source mapping is not available, the application returns no issue-specific citation and may display a general official topic resource instead.
 
-## Date calculation boundaries
+## Bilingual official source map
 
-- The calculator subtracts two valid ISO calendar dates using UTC date arithmetic. It reports the number of calendar days and compares it with the 60-day period described in the official LTB N12 materials.
-- It does not verify the legally required last day of a rental period or fixed term, service method, facts in the notice, lease terms, or other exceptions.
-- The L2 filing window mentioned in the English LTB brochure is explicitly labelled as the **landlord's** filing window, not a tenant filing deadline.
-- The project represents the Landlord and Tenant Board's September 21, 2026 compensation change separately for landlord-own-use and purchaser-own-use N12 notices. The exception requires at least 120 days and the required end-of-rental-period / fixed-term alignment. The calculator cannot decide whether all conditions are satisfied.
-- The source index also explains the separate post-eviction occupancy rule for landlord-own-use N12 notices: the intended occupant must normally take possession within 60 days of the termination date, or within 60 days after the tenant leaves if later. A T5 bad-faith presumption may apply if the occupant does not do so; the landlord may rebut it. This is not a tenant filing deadline and does not mean the tenant must leave upon receiving an N12.
-- Re-review every source and rule against current official material before a subsequent release. Source pages and legislation may change.
+| Topic | Issue | English official sources | French official sources |
+|---|---|---|---|
+| Housing | N12 landlord/purchaser own-use notice | [Residential Tenancies Act, 2006](https://www.ontario.ca/laws/statute/06r17); [LTB N12 instructions](https://tribunalsontario.ca/documents/ltb/Notices%20of%20Termination%20%26%20Instructions/N12_Instructions.html); [LTB Interpretation Guideline 12](https://tribunalsontario.ca/documents/ltb/Interpretation%20Guidelines/12%20-%20Eviction%20for%20Personal%20Use.html) | [Loi de 2006 sur la location à usage d’habitation](https://www.ontario.ca/lois/loi/06r17); [instructions N12 de la CLI](https://tribunalsontario.ca/documents/cli/Notices%20of%20Termination%20%26%20Instructions%20%28fr%29/N12_Instructions_FR.html); [Ligne directrice 12 de la CLI](https://tribunalsontario.ca/documents/cli/Interpretation%20Guidelines%20%28fr%29/12%20-%20Expulsion%20pour%20usage%20personnel.html) |
+| Housing | Repairs and maintenance | [LTB Maintenance and Repairs brochure](https://tribunalsontario.ca/documents/ltb/Brochures/Maintenance%20and%20Repairs.html); [Residential Tenancies Act, 2006](https://www.ontario.ca/laws/statute/06r17) | [Brochure Entretien et réparations de la CLI](https://tm2.tribunalsontario.ca/documents/cli/Brochures%20%28fr%29/Maintenance%20and%20Repairs_FR.html); [Loi de 2006 sur la location à usage d’habitation](https://www.ontario.ca/lois/loi/06r17) |
+| Housing | Rent arrears / non-payment | [LTB Interpretation Guideline 11 — Rent Arrears](https://tribunalsontario.ca/documents/ltb/Interpretation%20Guidelines/11%20-%20Rent%20Arrears.html); [Residential Tenancies Act, 2006](https://www.ontario.ca/laws/statute/06r17) | [Ligne directrice 11 — Arriéré de loyer](https://tm2.tribunalsontario.ca/documents/cli/Interpretation%20Guidelines%20%28fr%29/11%20-%20Arriere%20de%20loyer.html); [Loi de 2006 sur la location à usage d’habitation](https://www.ontario.ca/lois/loi/06r17) |
+| Housing | Rent increase | [Renting in Ontario: Your rights](https://www.ontario.ca/page/renting-ontario-your-rights); [Residential Tenancies Act, 2006](https://www.ontario.ca/laws/statute/06r17) | [La location en Ontario : vos droits](https://www.ontario.ca/fr/page/la-location-en-ontario-vos-droits); [Loi de 2006 sur la location à usage d’habitation](https://www.ontario.ca/lois/loi/06r17) |
+| Employment | Unpaid wages | [Employment Standards Act, 2000](https://www.ontario.ca/laws/statute/00e41); [File an employment standards claim](https://www.ontario.ca/page/employment-standards-claim) | [Loi de 2000 sur les normes d’emploi](https://www.ontario.ca/lois/loi/00e41); [Déposer une réclamation — guide de la Loi sur les normes d’emploi](https://www.ontario.ca/fr/document/votre-guide-de-la-loi-sur-les-normes-demploi-0/depot-dune-reclamation) |
+| Employment | Termination or layoff | [Termination of employment — ESA guide](https://www.ontario.ca/document/your-guide-employment-standards-act-0/termination-employment); [Employment Standards Act, 2000](https://www.ontario.ca/laws/statute/00e41) | [Licenciement et cessation d’emploi — guide d’interprétation](https://www.ontario.ca/fr/document/guide-de-politique-et-dinterpretation-de-la-loi-sur-les-normes-demploi/partie-xv-licenciement-et-cessation-demploi); [Loi de 2000 sur les normes d’emploi](https://www.ontario.ca/lois/loi/00e41) |
+| Employment | Workplace harassment | [Ontario Code of Practice to Address Workplace Harassment](https://www.ontario.ca/page/code-practice-address-workplace-harassment) | [Code de pratique sur le harcèlement au travail](https://www.ontario.ca/fr/page/code-de-pratique-sur-le-harcelement-au-travail) |
+| Employment | Unsafe work / health and safety | [Occupational Health and Safety Act](https://www.ontario.ca/laws/statute/90o01) | [Loi sur la santé et la sécurité au travail](https://www.ontario.ca/lois/loi/90o01) |
+| Family | Separation or divorce | [Ontario Guide to procedures in family court](https://www.ontario.ca/document/guide-procedures-family-court); [Divorce Act](https://laws-lois.justice.gc.ca/eng/acts/D-3.4/) | [Guide des procédures à la Cour de la famille](https://www.ontario.ca/fr/document/guide-des-procedures-la-cour-de-la-famille); [Loi sur le divorce](https://laws-lois.justice.gc.ca/fra/lois/D-3.4/) |
+| Family | Child or spousal support | [Ontario Guide to procedures in family court](https://www.ontario.ca/document/guide-procedures-family-court); [Family Law Act](https://www.ontario.ca/laws/statute/90f03) | [Guide des procédures à la Cour de la famille](https://www.ontario.ca/fr/document/guide-des-procedures-la-cour-de-la-famille); [Loi sur le droit de la famille](https://www.ontario.ca/lois/loi/90f03) |
+| Family | Family safety | [Ontario Guide to procedures in family court](https://www.ontario.ca/document/guide-procedures-family-court); [Family Law Act](https://www.ontario.ca/laws/statute/90f03) | [Guide des procédures à la Cour de la famille](https://www.ontario.ca/fr/document/guide-des-procedures-la-cour-de-la-famille); [Loi sur le droit de la famille](https://www.ontario.ca/lois/loi/90f03) |
+| Income assistance | Applying for Ontario Works / ODSP | [Ontario social assistance](https://www.ontario.ca/page/social-assistance) | [Aide sociale](https://www.ontario.ca/fr/page/aide-sociale) |
+| Income assistance | Refusal, reduction or cutoff | [Internal reviews and appeals for social assistance](https://www.ontario.ca/page/internal-reviews-and-appeals-social-assistance) | [Révisions internes et appels en matière d’aide sociale](https://www.ontario.ca/fr/page/revisions-internes-et-appels-en-matiere-daide-sociale) |
+| Consumer | Product or refund dispute | [Consumer Protection Act, 2002](https://www.ontario.ca/laws/statute/02c30); [Filing a consumer complaint](https://www.ontario.ca/page/filing-consumer-complaint) | [Loi de 2002 sur la protection du consommateur](https://www.ontario.ca/lois/loi/02c30); [Déposer une plainte à titre de consommateur](https://www.ontario.ca/fr/page/deposer-une-plainte-titre-de-consommateur) |
+| Consumer | Collection agency / debt collection | [Collection and Debt Settlement Services Act](https://www.ontario.ca/laws/statute/90c14) | [Loi sur les services de recouvrement et de règlement de dette](https://www.ontario.ca/lois/loi/90c14) |
+| Consumer | Small Claims Court debt claim | [Being sued in Small Claims Court](https://www.ontario.ca/page/being-sued-small-claims-court) | [Cour des petites créances : être poursuivi en justice](https://www.ontario.ca/fr/page/cour-des-petites-creances-etre-poursuivi-en-justice) |
+| Consumer | Scam or identity theft | [Canadian Anti-Fraud Centre — report fraud](https://antifraudcentre-centreantifraude.ca/report-signalez-eng.htm) | [Centre antifraude du Canada — signaler une fraude](https://centreantifraude.ca/report-signalez-fra.htm) |
 
-## Clinic directory data
+The issue classifier recognizes 17 categories across these five areas. Classification is a navigation aid, not a legal conclusion. A recognized issue receives the specific official source mapping configured for it. A locally authored step-by-step pathway is displayed only where one exists; otherwise, the application provides official source links without implying that a full local pathway is available.
 
-The read-only directory is bundled with Law Guide Ontario and searched through first-party application endpoints. The M3J example returns published office entries for Jane Finch Community Legal Services and the Community and Legal Aid Services Programme (CLASP). Both addresses have an M3J postal prefix. Prefix equality is not evidence of catchment, eligibility, languages, active intake or appointment availability. The search does not contact an organization or transmit case details; residents should use published contact details and the official locator to confirm service area and current intake.
+## N12 source collection
 
-- Legal Aid Ontario clinic directory: https://www.legalaid.on.ca/legal-clinics/
-- French Legal Aid Ontario clinic directory: https://www.legalaid.on.ca/fr/trouver-une-clinique-juridique/
-- Jane Finch Community Legal Services: https://www.legalaid.on.ca/legal-clinics/jane-finch-community-legal-services/
-- CLASP: https://www.yorku.ca/osgoode/clinics/community-legal-aid-services-program-clasp/
+The N12 source collection is dedicated to landlord/purchaser own-use notices. It includes the Residential Tenancies Act, 2006, official LTB N12 instructions, and LTB Interpretation Guideline 12 in English and French. Non-N12 issues are prohibited from using this collection. The N12 date calculation is preliminary date arithmetic; it does not determine whether a notice is valid or whether all legal requirements have been met.
 
-The English Legal Aid Ontario directory currently displays a notice that search results may be incorrect and advises users to contact the clinic to confirm catchment. This is why the application does not assert that a postal prefix proves that a clinic serves the user.
+## Clinic directory
 
+The read-only clinic directory is a separate information resource, not a legal authority. The directory contains 82 organization records from the CLEO March 2026 directory snapshot. The weekly source monitor checks the official CLEO PDF and creates review-only candidates when the source changes. It does not automatically publish updated records. Search matches do not establish catchment, eligibility, language availability or current intake. The [Legal Aid Ontario clinic locator](https://www.legalaid.on.ca/legal-clinics/) remains the route for confirming catchment.
 
-## Search topic routing
+## Scope and limitations
 
-The search entry point now classifies plain-language phrases into five broad areas: housing, employment, family, income assistance and consumer rights. The current classifier uses explicit English and French patterns. When it cannot confidently identify one area, it asks the user to choose rather than silently defaulting to housing.
-
-Topic classification is navigation only. It does not establish a legal issue, determine eligibility, or provide legal advice. The application has local pathways for the issue types listed in the coverage table below. Other topics return no local legal answer and link to the corresponding public legal-information topic page. The source-check date is not independent approval by a lawyer; the summaries are general orientation and do not represent full source articles.
-
-
-## Additional issue-specific pathways
-
-| Topic | Issue | Local guidance | Primary source | Limits |
-|---|---|---|---|---|
-| Housing | Repairs and maintenance | Notify landlord, preserve evidence, consider municipal inspection or LTB application | [Steps to Justice](https://stepstojustice.ca/questions/housing-law/who-is-responsible-for-maintenance-and-repairs/) | Does not determine the correct LTB application or advise withholding rent. |
-| Employment | Unpaid wages | Preserve pay/time records; note the general two-year ESA claim period; review claim process | [Ontario ESA claim guide](https://www.ontario.ca/document/your-guide-employment-standards-act-0/filing-claim) | Other contract, collective agreement, federal and common-law routes may differ. |
-| Employment | Termination or layoff | Preserve termination records; explain basic ESA notice/pay framework and need for advice on other rights | [Ontario termination guide](https://www.ontario.ca/document/your-guide-employment-standards-act-0/termination-employment) | Does not calculate entitlement; exemptions and common-law rights are not assessed. |
-| Family | Separation or divorce | Identify common issues, consider safe agreement options, link to court procedure | [Ontario family court guide](https://www.ontario.ca/document/guide-procedures-family-court) and [Steps to Justice](https://stepstojustice.ca/family-flowchart/start/) | General orientation only; no safety assessment, entitlement calculation or form preparation. |
-| Income assistance | OW/ODSP decision refused, reduced or stopped | Preserve decision; explain internal review and general appeal sequence | [Ontario internal reviews and appeals](https://www.ontario.ca/page/internal-reviews-and-appeals-social-assistance) | Does not determine appealability or calculate a final deadline; read the decision letter and seek help promptly. |
-| Consumer | Product or refund dispute | Contact business first, preserve records, consider Ontario complaint | [Ontario consumer complaint process](https://www.ontario.ca/page/filing-consumer-complaint) | Ministry complaint process is not a court judgment or guaranteed refund. |
-| Consumer | Collection agency contact | Check agency legitimacy, verify the debt, preserve notices and consider credit counselling or complaint | [Steps to Justice](https://stepstojustice.ca/questions/debt-and-consumer-rights/collection-agency-called-me-do-i-have-talk-them/) | Does not determine whether a debt is legally owed or advise on limitation periods or litigation. |
-| Income assistance | Applying for ODSP / Ontario Works | Identify basic preparation information and records to gather | [Steps to Justice](https://stepstojustice.ca/steps/income-assistance/3-start-your-application/) | Does not assess eligibility or store application information. |
-| Family | Parenting or support after separation | General orientation to parenting, support and property issues | [CLEO guided pathway](https://stepstojustice.ca/guided-pathways/family-law-for-children-support-and-property-in-separation-and-divorce-form8/) | Does not complete court forms or assess a particular parenting arrangement. |
-
-French pathway text is provided separately. For non-N12 issues, French source links currently lead to the corresponding French-language Steps to Justice topic pages rather than claiming that the English Ontario source pages are French translations.
-
-## Clinic directory source maintenance
-
-The clinic dataset is bundled in `law_guide/data/ontario_clinics.json` and contains 82 organization records from CLEO's March 2026 directory. A weekly source monitor checks the official CLEO PDF and prepares a review-only candidate when the source hash changes. It does not automatically publish parsed records because clinic office names, satellite locations, contact details and service descriptions require record-level reconciliation. Postal-prefix matches identify published office postal codes only; city/clinic-name search finds directory records by their published location fields. Neither search establishes catchment, eligibility or current intake. The search is local to Law Guide Ontario; no clinic agent or referral integration is involved. The [Legal Aid Ontario clinic locator](https://www.legalaid.on.ca/legal-clinics/) remains the authoritative catchment lookup.
-
-
-| Housing | Rent arrears / N4 notice | Check the notice, compare rent records, understand that N4 rules changed September 21, 2026, and seek prompt help | [LTB Interpretation Guideline 11](https://tribunalsontario.ca/documents/ltb/Interpretation%20Guidelines/11%20-%20Rent%20Arrears.html) | Does not calculate the current N4 deadline or decide whether the notice is valid. |
-| Employment | Workplace harassment | Record incidents, identify a safe reporting route and consider OHSA / Human Rights Code support | [Steps to Justice](https://stepstojustice.ca/legal-topic/employment-and-work/safety-work/workplace-violence-and-harassment/) and [Ontario Code of Practice](https://www.ontario.ca/page/code-practice-address-workplace-harassment) | Does not assess whether conduct legally meets the definition or determine the correct complaint route. |
-| Family | Family safety | Immediate danger guidance, safety planning and family-court support resources | [Steps to Justice](https://stepstojustice.ca/steps/family-law/1-get-help-right-away-if-you-are-danger/) and [Family Violence topic](https://stepstojustice.ca/legal-topic/abuse-and-family-violence/) | Does not perform a risk assessment or replace emergency services, shelter support or individualized safety planning. |
-
-| Housing | Rent increase | Review written notice, guideline applicability and possible exemptions | [Ontario renting rights](https://www.ontario.ca/page/renting-ontario-your-rights) | Does not calculate an allowable increase or determine whether a unit is exempt. |
-| Consumer | Scam or identity theft | Stop contact, secure affected accounts, preserve evidence and report to police / CAFC | [Ontario scam and fraud guidance](https://www.ontario.ca/page/identify-scam-or-fraud) | Does not investigate fraud, recover money or replace bank, police or credit-bureau steps. |
-
-| Employment | Unsafe work / workplace health and safety | Report the hazard, understand the formal work-refusal process and find Ministry support | [Ontario OHSA guide](https://www.ontario.ca/document/guide-occupational-health-and-safety-act/part-v-right-refuse-or-stop-work-where-health-and-safety-danger) and [Steps to Justice](https://stepstojustice.ca/questions/employment-and-work/what-should-i-do-if-my-work-not-safe/) | Does not decide whether a specific refusal is protected; statutory exceptions and process requirements apply. |
-| Consumer / debt | Small Claims Court debt claim | Identify court papers, preserve service date and explain the Defence process | [Ontario: being sued in Small Claims Court](https://www.ontario.ca/page/being-sued-small-claims-court) | The 20-day estimate applies to Small Claims Court claims only; other court processes differ. The tool does not draft or file a Defence. |
+The content is general legal information, not legal advice. The application does not determine whether a legal claim will succeed, calculate individualized entitlements, assess eligibility, submit tribunal or court filings, or replace advice from a qualified legal professional. Statutes, regulations, forms, tribunal policies and government program pages can change; source mappings must be reviewed before each release.

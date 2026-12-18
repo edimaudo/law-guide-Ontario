@@ -298,7 +298,7 @@ def _resource(topic: str, locale: str) -> dict[str, str]:
     return {
         "title": data["topics"][topic][locale]["title"],
         "url": data["topics"][topic][locale]["url"],
-        "publisher": data["publisher"],
+        "publisher": data["topics"][topic][locale].get("publisher", data["publisher"]),
     }
 
 
@@ -436,10 +436,10 @@ def classify_legal_issue(query: str, locale: str) -> dict[str, Any]:
         "message": (
             "This site has a reviewed guide for this issue."
             if (topic, issue_type) in SUPPORTED_PATHWAYS else
-            f"This site does not yet have a reviewed guide for {topic_label.lower()} issues. The link below opens a topic guide from Steps to Justice."
+            f"This site does not yet have a reviewed guide for {topic_label.lower()} issues. The link below opens an official Ontario legal or government source for this topic."
         ) if locale == "en-CA" else (
             "Ce site contient un guide vérifié pour ce problème."
             if (topic, issue_type) in SUPPORTED_PATHWAYS else
-            f"Ce site n’a pas encore de guide vérifié pour les questions liées à {topic_label.lower()}. Le lien ci-dessous mène au guide thématique de Justice pas-à-pas."
+            f"Ce site n’a pas encore de guide vérifié pour les questions liées à {topic_label.lower()}. Le lien ci-dessous mène vers une source juridique ou gouvernementale officielle de l’Ontario pour ce domaine."
         ),
     }

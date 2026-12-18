@@ -101,7 +101,7 @@ def create_packet_pdf(payload: dict[str, Any]) -> tuple[bytes, str]:
         if values:
             story.append(Paragraph(escape(label), styles["LGOSection"]))
             story.append(ListFlowable([ListItem(Paragraph(escape(str(value)), styles["LGOBody"])) for value in values], bulletType="bullet", leftIndent=16))
-    safe_hosts = {"stepstojustice.ca", "tribunalsontario.ca", "tm2.tribunalsontario.ca", "www.legalaid.on.ca", "legalaid.on.ca"}
+    safe_hosts = {"ontario.ca", "www.ontario.ca", "tribunalsontario.ca", "tm2.tribunalsontario.ca", "laws-lois.justice.gc.ca", "antifraudcentre-centreantifraude.ca", "centreantifraude.ca", "canada.ca", "www.canada.ca"}
     sources = []
     from urllib.parse import urlparse
     for source in payload.get("sources", []):

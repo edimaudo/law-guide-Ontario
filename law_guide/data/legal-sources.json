@@ -1,11 +1,11 @@
 {
-  "corpusVersion": "2026-12-15.4",
+  "corpusVersion": "2026-12-18.1",
   "scope": [
     "housing",
     "n12",
     "landlord-personal-use"
   ],
-  "reviewedOn": "2026-12-15",
+  "reviewedOn": "2026-12-18",
   "locales": {
     "en-CA": {
       "topicLabel": "Housing law",
@@ -43,118 +43,13 @@
       },
       "sources": [
         {
-          "id": "en-n12-overview",
-          "title": "Can I be evicted if my landlord wants to move in?",
-          "publisher": "Steps to Justice / Community Legal Education Ontario (CLEO)",
-          "url": "https://stepstojustice.ca/questions/housing-law/can-i-be-evicted-if-my-landlord-wants-move/",
-          "locale": "en-CA",
-          "reviewed": "September 11, 2026",
-          "summary": "Explains when a landlord may seek possession for personal use, the N12 process, compensation information, the tenant's right to an LTB process, and the option to dispute the application.",
-          "keywords": [
-            "n12",
-            "landlord",
-            "personal use",
-            "move in",
-            "eviction",
-            "notice",
-            "tenant"
-          ]
-        },
-        {
-          "id": "en-n12-step-1",
-          "title": "1. Check for problems with the notice",
-          "publisher": "Steps to Justice / CLEO",
-          "url": "https://stepstojustice.ca/steps/housing-law/1-check-problems-notice/",
-          "locale": "en-CA",
-          "reviewed": "September 11, 2026",
-          "summary": "Explains issues that may arise with an N12, including notice timing and whether the notice identifies who intends to move in.",
-          "keywords": [
-            "n12",
-            "notice",
-            "timing",
-            "problems",
-            "date"
-          ]
-        },
-        {
-          "id": "en-n12-step-2",
-          "title": "2. Look at the landlord's declaration",
-          "publisher": "Steps to Justice / CLEO",
-          "url": "https://stepstojustice.ca/steps/housing-law/2-look-landlords-affidavit/",
-          "locale": "en-CA",
-          "reviewed": "September 11, 2026",
-          "summary": "Explains the declaration or affidavit that should accompany an LTB application and who may qualify to move into the rental unit.",
-          "keywords": [
-            "n12",
-            "declaration",
-            "affidavit",
-            "landlord",
-            "ltb"
-          ]
-        },
-        {
-          "id": "en-n12-step-3",
-          "title": "3. Prove that your landlord is not acting in good faith",
-          "publisher": "Steps to Justice / CLEO",
-          "url": "https://stepstojustice.ca/steps/housing-law/3-prove-your-landlord-not-acting-good-faith/",
-          "locale": "en-CA",
-          "reviewed": "September 11, 2026",
-          "summary": "Provides examples of evidence that may be relevant if a tenant believes the stated personal-use plan is not genuine.",
-          "keywords": [
-            "n12",
-            "good faith",
-            "evidence",
-            "hearing",
-            "landlord"
-          ]
-        },
-        {
-          "id": "en-ltb-n12-instructions",
-          "title": "Instructions: N12 Notice — Landlord, Purchaser or Family Member Requires the Rental Unit",
-          "publisher": "Tribunals Ontario — Landlord and Tenant Board",
-          "url": "https://tribunalsontario.ca/documents/ltb/Notices%20of%20Termination%20%26%20Instructions/N12_Instructions.html",
-          "locale": "en-CA",
-          "reviewed": "Current official page retrieved December 15, 2026",
-          "summary": "Official instructions explain the N12 reasons, 60-day minimum, termination-date alignment with the last day of a rental period or fixed term, service and delivery rules, and the landlord’s L2 process.",
-          "keywords": [
-            "n12",
-            "instructions",
-            "60 days",
-            "service",
-            "served",
-            "termination date",
-            "landlord",
-            "purchaser",
-            "l2"
-          ]
-        },
-        {
-          "id": "en-ltb-brochure",
-          "title": "How a Landlord Can End a Tenancy",
-          "publisher": "Tribunals Ontario — Landlord and Tenant Board",
-          "url": "https://tribunalsontario.ca/documents/ltb/Brochures/How%20a%20Landlord%20Can%20End%20a%20Tenancy%20%28EN%29.html",
-          "locale": "en-CA",
-          "reviewed": "Current official page retrieved December 15, 2026",
-          "summary": "Official LTB information says an N12 for landlord personal use generally requires at least 60 days' notice and a termination date on the last day of a rental period or fixed term. It also describes the landlord's L2 filing window and changes effective September 21, 2026.",
-          "keywords": [
-            "n12",
-            "60 days",
-            "120 days",
-            "termination date",
-            "l2",
-            "30 days",
-            "september 21 2026",
-            "ltb"
-          ]
-        },
-        {
           "id": "en-housing-rule-update",
-          "title": "Changes for landlords and tenants",
-          "publisher": "Steps to Justice / CLEO",
-          "url": "https://stepstojustice.ca/news/new-housing-rules-for-landlords-and-tenants/",
+          "title": "Residential Tenancies Act, 2006 — current consolidated statute",
+          "publisher": "Ontario e-Laws",
+          "url": "https://www.ontario.ca/laws/statute/06r17",
           "locale": "en-CA",
-          "reviewed": "October 1, 2026",
-          "summary": "Official LTB information describes the September 21, 2026 changes for landlord-own-use N12 notices: at least 120 days may remove the compensation / alternative-unit requirement only when the termination date also meets the required end-of-rental-period or fixed-term alignment. The intended occupant must normally take occupancy within 60 days of the N12 termination date (or, if the tenant leaves later, within 60 days after the tenant leaves). If that does not happen, a presumption of bad faith may apply if the tenant files a T5 application; the landlord may rebut it. The 120-day compensation exception does not apply to purchaser-own-use notices.",
+          "reviewed": "2026-12-18",
+          "summary": "Use the current consolidated statute for amendments and effective-date questions; verify the provision and commencement date.",
           "keywords": [
             "september 21 2026",
             "new rules",
@@ -170,13 +65,32 @@
           ]
         },
         {
+          "id": "en-ltb-brochure",
+          "title": "How a Landlord Can End a Tenancy",
+          "publisher": "Landlord and Tenant Board",
+          "url": "https://tribunalsontario.ca/documents/ltb/Brochures/How%20a%20Landlord%20Can%20End%20a%20Tenancy%20%28EN%29.html",
+          "locale": "en-CA",
+          "reviewed": "2026-12-18",
+          "summary": "Official LTB overview of the legal process for ending a tenancy.",
+          "keywords": [
+            "n12",
+            "60 days",
+            "120 days",
+            "termination date",
+            "l2",
+            "30 days",
+            "september 21 2026",
+            "ltb"
+          ]
+        },
+        {
           "id": "en-ltb-guideline-12",
           "title": "Interpretation Guideline 12 — Eviction for Personal Use, Demolition, Repairs and Conversion and Tenant Applications for Bad Faith",
           "publisher": "Landlord and Tenant Board",
           "url": "https://tribunalsontario.ca/documents/ltb/Interpretation%20Guidelines/12%20-%20Eviction%20for%20Personal%20Use.html",
           "locale": "en-CA",
-          "reviewed": "2026-12-15",
-          "summary": "The LTB guideline explains the legal framework for landlord-own-use and purchaser-own-use N12 notices, including eligible occupants, good faith, declarations or affidavits, and the 60-day occupancy rule that took effect September 21, 2026. If the intended occupant does not take possession within 60 days of the termination date (or, when the tenant leaves later, within 60 days after the tenant leaves), a presumption of bad faith may apply if the tenant files a T5 application. The landlord may rebut the presumption. The guideline is interpretive guidance; an LTB member is not required to follow it and may decide based on the facts.",
+          "reviewed": "2026-12-18",
+          "summary": "Official LTB interpretation guidance; guidelines assist but do not bind adjudicators.",
           "keywords": [
             "interpretation guideline 12",
             "occupancy within 60 days",
@@ -186,6 +100,92 @@
             "purchaser own use",
             "affidavit",
             "good faith"
+          ]
+        },
+        {
+          "id": "en-ltb-n12-instructions",
+          "title": "Instructions: N12 Notice — Landlord, Purchaser or Family Member Requires the Rental Unit",
+          "publisher": "Landlord and Tenant Board",
+          "url": "https://tribunalsontario.ca/documents/ltb/Notices%20of%20Termination%20%26%20Instructions/N12_Instructions.html",
+          "locale": "en-CA",
+          "reviewed": "2026-12-18",
+          "summary": "Official LTB instructions for completing and using Form N12.",
+          "keywords": [
+            "n12",
+            "instructions",
+            "60 days",
+            "service",
+            "served",
+            "termination date",
+            "landlord",
+            "purchaser",
+            "l2"
+          ]
+        },
+        {
+          "id": "en-n12-overview",
+          "title": "Residential Tenancies Act, 2006",
+          "publisher": "Ontario e-Laws",
+          "url": "https://www.ontario.ca/laws/statute/06r17",
+          "locale": "en-CA",
+          "reviewed": "2026-12-18",
+          "summary": "The governing Ontario statute for most residential tenancies, including landlord notices, termination grounds and tenant protections.",
+          "keywords": [
+            "n12",
+            "landlord",
+            "personal use",
+            "move in",
+            "eviction",
+            "notice",
+            "tenant"
+          ]
+        },
+        {
+          "id": "en-n12-step-1",
+          "title": "Instructions: N12 Notice — Landlord, Purchaser or Family Member Requires the Rental Unit",
+          "publisher": "Landlord and Tenant Board",
+          "url": "https://tribunalsontario.ca/documents/ltb/Notices%20of%20Termination%20%26%20Instructions/N12_Instructions.html",
+          "locale": "en-CA",
+          "reviewed": "2026-12-18",
+          "summary": "Official instructions for the N12 notice, including permitted reasons and notice requirements.",
+          "keywords": [
+            "n12",
+            "notice",
+            "timing",
+            "problems",
+            "date"
+          ]
+        },
+        {
+          "id": "en-n12-step-2",
+          "title": "Residential Tenancies Act, 2006 — sections 48 and 49",
+          "publisher": "Ontario e-Laws",
+          "url": "https://www.ontario.ca/laws/statute/06r17",
+          "locale": "en-CA",
+          "reviewed": "2026-12-18",
+          "summary": "Official legislation governing landlord and purchaser own-use termination notices.",
+          "keywords": [
+            "n12",
+            "declaration",
+            "affidavit",
+            "landlord",
+            "ltb"
+          ]
+        },
+        {
+          "id": "en-n12-step-3",
+          "title": "Interpretation Guideline 12 — Eviction for Personal Use, Demolition, Repairs and Conversion and Tenant Applications for Bad Faith",
+          "publisher": "Landlord and Tenant Board",
+          "url": "https://tribunalsontario.ca/documents/ltb/Interpretation%20Guidelines/12%20-%20Eviction%20for%20Personal%20Use.html",
+          "locale": "en-CA",
+          "reviewed": "2026-12-18",
+          "summary": "Official LTB guidance on personal-use evictions and tenant applications alleging bad faith.",
+          "keywords": [
+            "n12",
+            "good faith",
+            "evidence",
+            "hearing",
+            "landlord"
           ]
         }
       ]
@@ -226,83 +226,13 @@
       },
       "sources": [
         {
-          "id": "fr-n12-overview",
-          "title": "Puis-je être expulsé si mon propriétaire veut emménager dans mon logement?",
-          "publisher": "Justice pas-à-pas / Éducation juridique communautaire Ontario (CLEO)",
-          "url": "https://stepstojustice.ca/fr/questions/housing-law/puis-je-etre-expulse-si-mon-proprietaire-veut-emmenager-dans-mon-logement/",
-          "locale": "fr-CA",
-          "reviewed": "11 septembre 2026",
-          "summary": "Explique les conditions d'une expulsion pour usage personnel, l'avis N12, le processus de la CLI et le fait qu'un locataire n'a pas à déménager uniquement parce qu'il a reçu l'avis.",
-          "keywords": [
-            "n12",
-            "propriétaire",
-            "usage personnel",
-            "emménager",
-            "expulsion",
-            "avis",
-            "locataire"
-          ]
-        },
-        {
-          "id": "fr-n12-step-1",
-          "title": "Directives : avis N12 — usage du logement par le propriétaire, un acheteur ou un membre de la famille",
-          "publisher": "Tribunaux décisionnels Ontario — Commission de la location immobilière",
-          "url": "https://tribunalsontario.ca/documents/cli/Notices%20of%20Termination%20%26%20Instructions%20%28fr%29/N12_Instructions_FR.html",
-          "locale": "fr-CA",
-          "reviewed": "Page officielle consultée le 15 décembre 2026",
-          "summary": "Les directives officielles en français expliquent les motifs N12, le préavis minimal de 60 jours, la concordance de la date de résiliation avec le dernier jour de la période de location ou de la durée fixe, ainsi que les règles de remise et de livraison.",
-          "keywords": [
-            "n12",
-            "directives",
-            "60 jours",
-            "remise",
-            "livraison",
-            "date de résiliation",
-            "propriétaire",
-            "acheteur",
-            "cli"
-          ]
-        },
-        {
-          "id": "fr-n12-step-2",
-          "title": "2. Examinez la déclaration du propriétaire",
-          "publisher": "Justice pas-à-pas / CLEO",
-          "url": "https://stepstojustice.ca/fr/steps/housing-law/2-examinez-la-declaration-du-proprietaire/",
-          "locale": "fr-CA",
-          "reviewed": "11 septembre 2026",
-          "summary": "Explique la déclaration ou l'affidavit qui doit accompagner la requête à la CLI et les personnes qui peuvent être admissibles à emménager.",
-          "keywords": [
-            "n12",
-            "déclaration",
-            "affidavit",
-            "propriétaire",
-            "cli"
-          ]
-        },
-        {
-          "id": "fr-n12-step-3",
-          "title": "3. Prouvez que votre propriétaire n'agit pas de bonne foi",
-          "publisher": "Justice pas-à-pas / CLEO",
-          "url": "https://stepstojustice.ca/fr/steps/housing-law/3-prouvez-que-votre-proprietaire-nagit-pas-de-bonne-foi/",
-          "locale": "fr-CA",
-          "reviewed": "28 janvier 2025",
-          "summary": "Présente des exemples de preuves pouvant être pertinentes si le locataire croit que le projet d'emménagement n'est pas sincère.",
-          "keywords": [
-            "n12",
-            "bonne foi",
-            "preuves",
-            "audience",
-            "propriétaire"
-          ]
-        },
-        {
           "id": "fr-housing-rule-update",
           "title": "Modifications législatives apportées à la CLI, en vigueur le 21 septembre 2026",
           "publisher": "Tribunaux décisionnels Ontario — Commission de la location immobilière",
           "url": "https://tm2.tribunalsontario.ca/2026/09/21/cli-point-sur-les-activites-modifications-legislatives-apportees-a-la-cli-en-vigueur-le-21-septembre-2026/",
           "locale": "fr-CA",
-          "reviewed": "Page officielle consultée le 15 décembre 2026",
-          "summary": "Le point officiel décrit les changements du 21 septembre 2026 pour les avis N12 pour usage personnel du propriétaire : un préavis d'au moins 120 jours peut supprimer l'obligation d'indemnisation ou d'offre d'un autre logement seulement si la date de résiliation respecte aussi la règle du dernier jour de la période de location ou de la durée fixe. L'occupant prévu doit normalement prendre possession du logement dans les 60 jours suivant la date de résiliation. Si cette occupation n'a pas lieu, une présomption de mauvaise foi peut s'appliquer si le locataire présente une requête T5; le locateur peut la réfuter. L'exception de 120 jours ne s'applique pas aux avis N12 pour usage personnel de l'acheteur.",
+          "reviewed": "2026-12-18",
+          "summary": "Avis officiel de la Commission sur les changements législatifs en vigueur le 21 septembre 2026.",
           "keywords": [
             "21 septembre 2026",
             "nouvelles règles",
@@ -317,28 +247,13 @@
           ]
         },
         {
-          "id": "fr-n12-checklist",
-          "title": "Liste de contrôle : si vous recevez un avis d'expulsion à l'usage du propriétaire",
-          "publisher": "CLEO / Justice pas-à-pas",
-          "url": "https://stepstojustice.ca/wp-content/uploads/Checklist-N12-Landlord-FR.pdf#page=2",
-          "locale": "fr-CA",
-          "reviewed": "Document PDF officiel",
-          "summary": "Liste de contrôle en français pour examiner un avis N12 donné pour usage personnel du propriétaire.",
-          "keywords": [
-            "n12",
-            "liste de contrôle",
-            "propriétaire",
-            "avis"
-          ]
-        },
-        {
           "id": "fr-ltb-guideline-12",
           "title": "Ligne directrice 12 — Expulsion pour usage personnel, démolition, réparations et changement d’usage",
-          "publisher": "Tribunaux décisionnels Ontario — Commission de la location immobilière",
+          "publisher": "Commission de la location immobilière",
           "url": "https://tribunalsontario.ca/documents/cli/Interpretation%20Guidelines%20%28fr%29/12%20-%20Expulsion%20pour%20usage%20personnel.html",
           "locale": "fr-CA",
-          "reviewed": "Page officielle consultée le 15 décembre 2026",
-          "summary": "La ligne directrice de la CLI explique les avis N12 pour usage personnel du propriétaire et de l'acheteur, les personnes qui peuvent occuper le logement, la bonne foi et les déclarations ou affidavits. Depuis le 21 septembre 2026, l'occupant prévu doit normalement emménager dans les 60 jours suivant la date de résiliation de l'avis N12 (ou, si le locataire quitte plus tard, dans les 60 jours suivant son départ). Si cette occupation n'a pas lieu, une présomption de mauvaise foi peut s'appliquer si le locataire présente une requête T5; le locateur peut réfuter cette présomption. La ligne directrice n'est pas contraignante et la décision dépend des faits.",
+          "reviewed": "2026-12-18",
+          "summary": "Directives d’interprétation officielles de la CLI; elles aident à comprendre la loi, mais ne lient pas les décideurs.",
           "keywords": [
             "n12",
             "ligne directrice 12",
@@ -351,6 +266,91 @@
             "présomption de mauvaise foi",
             "usage personnel du propriétaire",
             "usage personnel de l’acheteur"
+          ]
+        },
+        {
+          "id": "fr-n12-checklist",
+          "title": "Directives : avis N12 — usage du logement par le propriétaire, un acheteur ou un membre de la famille",
+          "publisher": "Commission de la location immobilière",
+          "url": "https://tribunalsontario.ca/documents/cli/Notices%20of%20Termination%20%26%20Instructions%20%28fr%29/N12_Instructions_FR.html",
+          "locale": "fr-CA",
+          "reviewed": "2026-12-18",
+          "summary": "Directives officielles en français pour remplir et utiliser l’avis N12.",
+          "keywords": [
+            "n12",
+            "liste de contrôle",
+            "propriétaire",
+            "avis"
+          ]
+        },
+        {
+          "id": "fr-n12-overview",
+          "title": "Loi de 2006 sur la location à usage d’habitation",
+          "publisher": "Lois-en-ligne de l’Ontario",
+          "url": "https://www.ontario.ca/lois/loi/06r17",
+          "locale": "fr-CA",
+          "reviewed": "2026-12-18",
+          "summary": "Loi ontarienne qui régit la plupart des locations résidentielles, notamment les avis du locateur et les protections des locataires.",
+          "keywords": [
+            "n12",
+            "propriétaire",
+            "usage personnel",
+            "emménager",
+            "expulsion",
+            "avis",
+            "locataire"
+          ]
+        },
+        {
+          "id": "fr-n12-step-1",
+          "title": "Directives : avis N12 — usage du logement par le propriétaire, un acheteur ou un membre de la famille",
+          "publisher": "Commission de la location immobilière",
+          "url": "https://tribunalsontario.ca/documents/cli/Notices%20of%20Termination%20%26%20Instructions%20%28fr%29/N12_Instructions_FR.html",
+          "locale": "fr-CA",
+          "reviewed": "2026-12-18",
+          "summary": "Directives officielles concernant l’avis N12, ses motifs autorisés et les exigences de préavis.",
+          "keywords": [
+            "n12",
+            "directives",
+            "60 jours",
+            "remise",
+            "livraison",
+            "date de résiliation",
+            "propriétaire",
+            "acheteur",
+            "cli"
+          ]
+        },
+        {
+          "id": "fr-n12-step-2",
+          "title": "Loi de 2006 sur la location à usage d’habitation — articles 48 et 49",
+          "publisher": "Lois-en-ligne de l’Ontario",
+          "url": "https://www.ontario.ca/lois/loi/06r17",
+          "locale": "fr-CA",
+          "reviewed": "2026-12-18",
+          "summary": "Texte officiel qui régit les avis de résiliation pour usage personnel du locateur ou de l’acheteur.",
+          "keywords": [
+            "n12",
+            "déclaration",
+            "affidavit",
+            "propriétaire",
+            "cli"
+          ]
+        },
+        {
+          "id": "fr-n12-step-3",
+          "title": "Ligne directrice 12 — Expulsion pour usage personnel, démolition, réparations et changement d’usage",
+          "publisher": "Commission de la location immobilière",
+          "url": "https://tribunalsontario.ca/documents/cli/Interpretation%20Guidelines%20%28fr%29/12%20-%20Expulsion%20pour%20usage%20personnel.html",
+          "locale": "fr-CA",
+          "reviewed": "2026-12-18",
+          "summary": "Directives officielles de la CLI sur les expulsions pour usage personnel et les demandes alléguant la mauvaise foi.",
+          "keywords": [
+            "n12",
+            "bonne foi",
+            "preuves",
+            "audience",
+            "propriétaire"
           ]
         }
       ]

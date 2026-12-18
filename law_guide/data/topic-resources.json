@@ -1,26 +1,66 @@
 {
-  "publisher": "Steps to Justice / Community Legal Education Ontario",
-  "retrievedOn": "2026-12-16",
+  "publisher": "Official Ontario legislation, courts, tribunals and government agencies",
+  "retrievedOn": "2026-12-18",
   "topics": {
     "housing": {
-      "en-CA": {"title": "Housing Law", "url": "https://stepstojustice.ca/legal-topic/housing-law/"},
-      "fr-CA": {"title": "Droit du logement", "url": "https://stepstojustice.ca/fr/legal-topic/housing-law/"}
+      "en-CA": {
+        "title": "Residential Tenancies Act, 2006",
+        "publisher": "Ontario e-Laws",
+        "url": "https://www.ontario.ca/laws/statute/06r17"
+      },
+      "fr-CA": {
+        "title": "Loi de 2006 sur la location à usage d’habitation",
+        "publisher": "Lois-en-ligne de l’Ontario",
+        "url": "https://www.ontario.ca/lois/loi/06r17"
+      }
     },
     "employment": {
-      "en-CA": {"title": "Employment and Work", "url": "https://stepstojustice.ca/legal-topic/employment-and-work/"},
-      "fr-CA": {"title": "Emploi et travail", "url": "https://stepstojustice.ca/fr/legal-topic/employment-and-work/"}
+      "en-CA": {
+        "title": "Employment Standards Act, 2000",
+        "publisher": "Ontario e-Laws",
+        "url": "https://www.ontario.ca/laws/statute/00e41"
+      },
+      "fr-CA": {
+        "title": "Loi de 2000 sur les normes d’emploi",
+        "publisher": "Lois-en-ligne de l’Ontario",
+        "url": "https://www.ontario.ca/lois/loi/00e41"
+      }
     },
     "family": {
-      "en-CA": {"title": "Family Law", "url": "https://stepstojustice.ca/legal-topic/family-law/"},
-      "fr-CA": {"title": "Droit de la famille", "url": "https://stepstojustice.ca/fr/legal-topic/family-law/"}
+      "en-CA": {
+        "title": "Guide to procedures in family court",
+        "publisher": "Government of Ontario",
+        "url": "https://www.ontario.ca/document/guide-procedures-family-court"
+      },
+      "fr-CA": {
+        "title": "Guide des procédures à la Cour de la famille",
+        "publisher": "Gouvernement de l’Ontario",
+        "url": "https://www.ontario.ca/fr/document/guide-des-procedures-la-cour-de-la-famille"
+      }
     },
     "income-assistance": {
-      "en-CA": {"title": "Income Assistance", "url": "https://stepstojustice.ca/legal-topic/income-assistance/"},
-      "fr-CA": {"title": "Aide sociale et pensions", "url": "https://stepstojustice.ca/fr/legal-topic/income-assistance/"}
+      "en-CA": {
+        "title": "Internal reviews and appeals for social assistance",
+        "publisher": "Government of Ontario",
+        "url": "https://www.ontario.ca/page/internal-reviews-and-appeals-social-assistance"
+      },
+      "fr-CA": {
+        "title": "Révisions internes et appels en matière d’aide sociale",
+        "publisher": "Gouvernement de l’Ontario",
+        "url": "https://www.ontario.ca/fr/page/revisions-internes-et-appels-en-matiere-daide-sociale"
+      }
     },
     "consumer": {
-      "en-CA": {"title": "Debt and Consumer Rights", "url": "https://stepstojustice.ca/legal-topic/debt-and-consumer-rights/"},
-      "fr-CA": {"title": "Dettes et droits des consommateurs", "url": "https://stepstojustice.ca/fr/legal-topic/debt-and-consumer-rights/"}
+      "en-CA": {
+        "title": "Consumer Protection Act, 2002",
+        "publisher": "Ontario e-Laws",
+        "url": "https://www.ontario.ca/laws/statute/02c30"
+      },
+      "fr-CA": {
+        "title": "Loi de 2002 sur la protection du consommateur",
+        "publisher": "Lois-en-ligne de l’Ontario",
+        "url": "https://www.ontario.ca/lois/loi/02c30"
+      }
     }
   }
 }

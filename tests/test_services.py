@@ -14,7 +14,9 @@ def test_english_n12_search_returns_locale_matched_sources():
     assert result["status"] == "matched"
     assert result["sources"]
     assert all(source["locale"] == "en-CA" for source in result["sources"])
-    assert any("Steps to Justice" in source["publisher"] for source in result["sources"])
+    assert any(source["publisher"] == "Landlord and Tenant Board" for source in result["sources"])
+    assert any("ontario.ca/laws/statute/06r17" in source["url"] for source in result["sources"])
+    assert all("stepstojustice.ca" not in source["url"].lower() for source in result["sources"])
 
 
 def test_french_pathway_uses_french_source_records():
@@ -33,7 +35,8 @@ def test_unsupported_issues_fail_closed(query, locale):
     result = search_legal_sources(query, locale)
     assert result["status"] == "no_verified_source"
     assert result["sources"] == []
-    assert result["topic_resource"]["url"].startswith("https://stepstojustice.ca/")
+    assert result["topic_resource"]["url"].startswith("https://www.ontario.ca/")
+    assert result["topic_resource"]["publisher"] == "Ontario e-Laws"
 
 
 def test_n12_date_check_calculates_calendar_days_and_landlord_window():
@@ -130,7 +133,7 @@ def test_source_backed_pathways_have_steps_documents_and_matching_sources(query,
     assert len(pathway["steps"]) >= 3
     assert len(pathway["required_docs"]) >= 3
     source_ids = {source["id"] for source in pathway["sources"]}
-    assert source_ids == {step["sourceId"] for step in pathway["steps"]}
+    assert {step["sourceId"] for step in pathway["steps"]}.issubset(source_ids)
     assert all(source["url"].startswith("https://") for source in pathway["sources"])
     assert all(source["locale"] == locale for source in pathway["sources"])
 

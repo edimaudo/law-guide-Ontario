@@ -287,7 +287,7 @@ async def packet(payload: PacketRequest):
             status_code=422,
         )
     safe_sources: list[dict[str, str]] = []
-    allowed_hosts = {"stepstojustice.ca", "tribunalsontario.ca", "tm2.tribunalsontario.ca", "www.legalaid.on.ca", "legalaid.on.ca"}
+    allowed_hosts = {"ontario.ca", "www.ontario.ca", "tribunalsontario.ca", "tm2.tribunalsontario.ca", "laws-lois.justice.gc.ca", "antifraudcentre-centreantifraude.ca", "centreantifraude.ca", "canada.ca", "www.canada.ca"}
     for source in payload.sources:
         parsed = urlparse(source.url)
         if parsed.scheme != "https" or parsed.hostname not in allowed_hosts:
@@ -320,7 +320,7 @@ async def packet_pdf(payload: PacketRequest):
     if not summary_guard["allowed"]:
         return JSONResponse({"error": "The packet summary may contain personal information. Remove identifying details before preparing the packet."}, status_code=422)
     safe_sources: list[dict[str, str]] = []
-    allowed_hosts = {"stepstojustice.ca", "tribunalsontario.ca", "tm2.tribunalsontario.ca", "www.legalaid.on.ca", "legalaid.on.ca"}
+    allowed_hosts = {"ontario.ca", "www.ontario.ca", "tribunalsontario.ca", "tm2.tribunalsontario.ca", "laws-lois.justice.gc.ca", "antifraudcentre-centreantifraude.ca", "centreantifraude.ca", "canada.ca", "www.canada.ca"}
     for source in payload.sources:
         parsed = urlparse(source.url)
         if parsed.scheme == "https" and parsed.hostname in allowed_hosts:

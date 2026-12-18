@@ -33,30 +33,26 @@ def test_french_n12_colloquial_phrases_route_to_the_french_guide(query):
     assert all(source["locale"] == "fr-CA" for source in result["sources"])
 
 
-@pytest.mark.parametrize(("query", "locale", "topic", "issue_type", "resource_url"), [
-    ("My employer has not paid my wages", "en-CA", "employment", "unpaid_wages", "https://stepstojustice.ca/legal-topic/employment-and-work/"),
-    ("I was fired from my job", "en-CA", "employment", "termination", "https://stepstojustice.ca/legal-topic/employment-and-work/"),
-    ("I am separating from my spouse", "en-CA", "family", "separation_or_divorce", "https://stepstojustice.ca/legal-topic/family-law/"),
-    ("ODSP was cut off", "en-CA", "income-assistance", "benefits_denial_or_cutoff", "https://stepstojustice.ca/legal-topic/income-assistance/"),
-    ("A collection agency contacted me about a debt", "en-CA", "consumer", "debt_or_collections", "https://stepstojustice.ca/legal-topic/debt-and-consumer-rights/"),
-    ("Mon employeur ne m’a pas payé", "fr-CA", "employment", "unpaid_wages", "https://stepstojustice.ca/fr/legal-topic/employment-and-work/"),
-    ("Je me sépare de mon conjoint", "fr-CA", "family", "separation_or_divorce", "https://stepstojustice.ca/fr/legal-topic/family-law/"),
-    ("Mes prestations ont diminué", "fr-CA", "income-assistance", "benefits_denial_or_cutoff", "https://stepstojustice.ca/fr/legal-topic/income-assistance/"),
-    ("Une agence de recouvrement m’a contacté", "fr-CA", "consumer", "debt_or_collections", "https://stepstojustice.ca/fr/legal-topic/debt-and-consumer-rights/"),
+@pytest.mark.parametrize(("query", "locale", "topic", "issue_type"), [
+    ("My employer has not paid my wages", "en-CA", "employment", "unpaid_wages"),
+    ("I was fired from my job", "en-CA", "employment", "termination"),
+    ("I am separating from my spouse", "en-CA", "family", "separation_or_divorce"),
+    ("ODSP was cut off", "en-CA", "income-assistance", "benefits_denial_or_cutoff"),
+    ("A collection agency contacted me about a debt", "en-CA", "consumer", "debt_or_collections"),
+    ("Mon employeur ne m’a pas payé", "fr-CA", "employment", "unpaid_wages"),
+    ("Je me sépare de mon conjoint", "fr-CA", "family", "separation_or_divorce"),
+    ("Mes prestations ont diminué", "fr-CA", "income-assistance", "benefits_denial_or_cutoff"),
+    ("Une agence de recouvrement m’a contacté", "fr-CA", "consumer", "debt_or_collections"),
 ])
-def test_non_n12_issues_are_classified_but_not_answered_locally(query, locale, topic, issue_type, resource_url):
+def test_non_n12_issues_never_receive_n12_sources(query, locale, topic, issue_type):
     result = search_legal_sources(query, locale)
-    if issue_type in {"unpaid_wages", "termination", "separation_or_divorce", "benefits_denial_or_cutoff", "refund_or_product", "debt_or_collections", "child_or_spousal_support"}:
-        assert result["status"] == "matched"
-        assert result["topic"] == topic
-        assert result["issue_type"] == issue_type
-        assert result["sources"]
-    else:
-        assert result["status"] == "no_verified_source"
-        assert result["topic"] == topic
-        assert result["issue_type"] == issue_type
-        assert result["sources"] == []
-        assert result["topic_resource"]["url"] == resource_url
+    assert result["status"] == "matched"
+    assert result["topic"] == topic
+    assert result["issue_type"] == issue_type
+    assert result["sources"]
+    assert all(source["locale"] == locale for source in result["sources"])
+    assert all("stepstojustice.ca" not in source["url"].lower() for source in result["sources"])
+    assert all("n12" not in source["id"].lower() for source in result["sources"])
 
 
 def test_ambiguous_or_unknown_search_does_not_default_to_housing():

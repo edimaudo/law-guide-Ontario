@@ -58,8 +58,8 @@ TOPIC_GUIDES["employment"]["termination"] = {
     "fr-CA": {"title":"Vous avez été congédié ou mis à pied","steps":[{"title":"Conservez les documents de fin d’emploi","summary":"Gardez la lettre de congédiement, le contrat de travail, les talons de paie récents et les messages concernant la fin de votre emploi.","sourceId":"employment-termination"},{"title":"Vérifiez les normes minimales d’emploi","summary":"Dans de nombreux cas, les employés ayant au moins trois mois de service ont droit à un préavis écrit, à une indemnité de licenciement ou à une combinaison des deux. Des exemptions et règles particulières s’appliquent.","sourceId":"employment-termination"},{"title":"Obtenez des conseils avant de choisir un recours","summary":"La Loi sur les normes d’emploi établit des normes minimales. Un contrat, une convention collective ou la common law peut prévoir d’autres droits. Certains recours ne peuvent pas être exercés en même temps; demandez conseil avant de déposer une réclamation.","sourceId":"employment-termination"}],"documents":["Lettre de congédiement et contrat de travail","Date de début et dernier jour travaillé","Talons de paie récents et renseignements sur les avantages sociaux","Messages concernant le congédiement"]}
 }
 TOPIC_GUIDES["housing"]["repairs_or_maintenance"] = {
-    "en-CA": {"title":"Your landlord has not repaired your home","steps":[{"title":"Tell your landlord about the problem","summary":"Describe the repair needed in writing where possible. Keep a copy and note when you first reported the problem.","sourceId":"housing-repairs"},{"title":"Keep evidence of the condition","summary":"Take dated photos or videos if safe. Keep messages, inspection reports, receipts and notes about how the problem affects the home.","sourceId":"housing-repairs"},{"title":"Consider asking for an inspection or applying to the Board","summary":"Steps to Justice describes contacting a municipal inspector and applying to the Landlord and Tenant Board. The right application depends on the facts; do not withhold rent without getting advice.","sourceId":"housing-repairs"}],"documents":["Messages to the landlord about repairs","Dated photos or videos","Inspection reports or work orders","Receipts and notes about the impact"]},
-    "fr-CA": {"title":"Votre propriétaire n’a pas fait les réparations","steps":[{"title":"Informez votre propriétaire du problème","summary":"Décrivez les réparations nécessaires, de préférence par écrit. Gardez une copie et notez la date du premier signalement.","sourceId":"housing-repairs"},{"title":"Conservez des preuves de l’état du logement","summary":"Prenez des photos ou vidéos datées si vous pouvez le faire sans risque. Gardez les messages, rapports d’inspection, reçus et notes sur les effets du problème.","sourceId":"housing-repairs"},{"title":"Envisagez une inspection ou une demande à la Commission","summary":"Justice pas-à-pas explique comment communiquer avec un inspecteur municipal et présenter une demande à la Commission de la location immobilière. La demande appropriée dépend des faits; ne retenez pas le loyer sans obtenir de conseils.","sourceId":"housing-repairs"}],"documents":["Messages au propriétaire au sujet des réparations","Photos ou vidéos datées","Rapports d’inspection ou bons de travail","Reçus et notes sur les conséquences"]}
+    "en-CA": {"title":"Your landlord has not repaired your home","steps":[{"title":"Tell your landlord about the problem","summary":"Describe the repair needed in writing where possible. Keep a copy and note when you first reported the problem.","sourceId":"housing-repairs"},{"title":"Keep evidence of the condition","summary":"Take dated photos or videos if safe. Keep messages, inspection reports, receipts and notes about how the problem affects the home.","sourceId":"housing-repairs"},{"title":"Consider asking for an inspection or applying to the Board","summary":"Ontario tenant maintenance rules require landlords to keep rental units in a good state of repair and fit for habitation. Depending on the problem, a municipal property-standards service or the Landlord and Tenant Board may be relevant. The correct process depends on the facts; do not withhold rent without getting advice.","sourceId":"housing-repairs"}],"documents":["Messages to the landlord about repairs","Dated photos or videos","Inspection reports or work orders","Receipts and notes about the impact"]},
+    "fr-CA": {"title":"Votre propriétaire n’a pas fait les réparations","steps":[{"title":"Informez votre propriétaire du problème","summary":"Décrivez les réparations nécessaires, de préférence par écrit. Gardez une copie et notez la date du premier signalement.","sourceId":"housing-repairs"},{"title":"Conservez des preuves de l’état du logement","summary":"Prenez des photos ou vidéos datées si vous pouvez le faire sans risque. Gardez les messages, rapports d’inspection, reçus et notes sur les effets du problème.","sourceId":"housing-repairs"},{"title":"Envisagez une inspection ou une demande à la Commission","summary":"Les règles ontariennes sur l’entretien des logements exigent que les propriétaires maintiennent les logements en bon état et habitables. Selon le problème, le service municipal des normes foncières ou la Commission de la location immobilière peut être compétent. La procédure appropriée dépend des faits; ne retenez pas le loyer sans obtenir de conseils.","sourceId":"housing-repairs"}],"documents":["Messages au propriétaire au sujet des réparations","Photos ou vidéos datées","Rapports d’inspection ou bons de travail","Reçus et notes sur les conséquences"]}
 }
 
 # Additional localized paths are already nested by locale; earlier catalogue entries
@@ -70,29 +70,12 @@ for _topic, _issue in (("employment", "unpaid_wages"), ("income-assistance", "be
     if _french_record:
         TOPIC_GUIDES[_topic][_issue]["fr-CA"] = _french_record
 
-GUIDE_SOURCES: dict[str, dict[str, dict[str, str]]] = {
-    "employment": {"en-CA":{"employment-esa":("Your guide to the Employment Standards Act: Filing a claim","Ontario","https://www.ontario.ca/document/your-guide-employment-standards-act-0/filing-claim"),"employment-claim":("File an employment standards claim","Ontario","https://www.ontario.ca/page/employment-standards-claim")},"fr-CA":{"employment-esa":("Emploi et travail","Justice pas-à-pas","https://stepstojustice.ca/fr/legal-topic/employment-and-work/"),"employment-claim":("Emploi et travail","Justice pas-à-pas","https://stepstojustice.ca/fr/legal-topic/employment-and-work/")}},
-    "income-assistance": {"en-CA":{"benefits-review":("Internal reviews and appeals for social assistance","Ontario","https://www.ontario.ca/page/internal-reviews-and-appeals-social-assistance")},"fr-CA":{"benefits-review":("Aide sociale et pensions","Justice pas-à-pas","https://stepstojustice.ca/fr/legal-topic/income-assistance/")}},
-    "consumer": {"en-CA":{"consumer-complaint":("Filing a consumer complaint","Ontario","https://www.ontario.ca/page/filing-consumer-complaint")},"fr-CA":{"consumer-complaint":("Dettes et droits des consommateurs","Justice pas-à-pas","https://stepstojustice.ca/fr/legal-topic/debt-and-consumer-rights/")}},
-    "family": {"en-CA":{"family-guide":("Guide to procedures in family court","Ontario","https://www.ontario.ca/document/guide-procedures-family-court"),"family-steps":("Steps in a family law case: Before you start","Steps to Justice","https://stepstojustice.ca/family-flowchart/start/")},"fr-CA":{"family-guide":("Droit de la famille","Justice pas-à-pas","https://stepstojustice.ca/fr/legal-topic/family-law/"),"family-steps":("Droit de la famille","Justice pas-à-pas","https://stepstojustice.ca/fr/legal-topic/family-law/")}}
-}
-
-GUIDE_SOURCES["employment"]["en-CA"]["employment-termination"] = ("Termination of employment", "Ontario", "https://www.ontario.ca/document/your-guide-employment-standards-act-0/termination-employment")
-GUIDE_SOURCES["employment"]["fr-CA"]["employment-termination"] = ("Emploi et travail", "Justice pas-à-pas", "https://stepstojustice.ca/fr/legal-topic/employment-and-work/")
-GUIDE_SOURCES["income-assistance"]["en-CA"]["income-apply"] = ("How to apply for ODSP", "Steps to Justice", "https://stepstojustice.ca/questions/income-assistance/how-do-i-start-an-odsp-application/")
-GUIDE_SOURCES["income-assistance"]["fr-CA"]["income-apply"] = ("Aide sociale et pensions", "Justice pas-à-pas", "https://stepstojustice.ca/fr/legal-topic/income-assistance/")
-GUIDE_SOURCES["consumer"]["en-CA"]["consumer-collections"] = ("A collection agency called me. Do I have to talk to them?", "Steps to Justice", "https://stepstojustice.ca/questions/debt-and-consumer-rights/collection-agency-called-me-do-i-have-talk-them/")
-GUIDE_SOURCES["consumer"]["fr-CA"]["consumer-collections"] = ("Dettes et droits des consommateurs", "Justice pas-à-pas", "https://stepstojustice.ca/fr/legal-topic/debt-and-consumer-rights/")
 # Reuse the general separation pathway only for the closely related parenting/support issue group.
 TOPIC_GUIDES["family"]["child_or_spousal_support"] = {
     locale: {**guide, "title": ("Parenting, support or property issues after separation" if locale == "en-CA" else "Questions parentales, pensions alimentaires ou biens après une séparation")}
     for locale, guide in TOPIC_GUIDES["family"]["separation_or_divorce"].items()
 }
 
-GUIDE_SOURCES["housing"] = {
-    "en-CA": {"housing-repairs": ("Who is responsible for maintenance and repairs?", "Steps to Justice", "https://stepstojustice.ca/questions/housing-law/who-is-responsible-for-maintenance-and-repairs/")},
-    "fr-CA": {"housing-repairs": ("Droit du logement", "Justice pas-à-pas", "https://stepstojustice.ca/fr/legal-topic/housing-law/")}
-}
 
 
 # Expanded issue-specific pathways, using existing deterministic issue routing.
@@ -187,24 +170,111 @@ TOPIC_GUIDES["consumer"]["scam_or_identity_theft"] = {
     ], "documents": ["Messages, courriels, captures d’écran et adresses Web", "Reçus et relevés de transactions", "Dates et coordonnées utilisées par la personne soupçonnée", "Preuves des signalements aux institutions financières ou à la police"]}
 }
 
-GUIDE_SOURCES["housing"]["en-CA"]["housing-rent-arrears"] = ("Interpretation Guideline 11: Rent Arrears", "Landlord and Tenant Board", "https://tribunalsontario.ca/documents/ltb/Interpretation%20Guidelines/11%20-%20Rent%20Arrears.html")
-GUIDE_SOURCES["housing"]["en-CA"]["housing-rent-increase"] = ("Rent increases", "Ontario", "https://www.ontario.ca/page/renting-ontario-your-rights")
-GUIDE_SOURCES["housing"]["fr-CA"]["housing-rent-increase"] = ("Droit du logement", "Justice pas-à-pas", "https://stepstojustice.ca/fr/legal-topic/housing-law/")
-GUIDE_SOURCES["consumer"]["en-CA"]["consumer-scam"] = ("Identify a scam or fraud", "Ontario", "https://www.ontario.ca/page/identify-scam-or-fraud")
-GUIDE_SOURCES["consumer"]["fr-CA"]["consumer-scam"] = ("Dettes et droits des consommateurs", "Justice pas-à-pas", "https://stepstojustice.ca/fr/legal-topic/debt-and-consumer-rights/")
-GUIDE_SOURCES["housing"]["fr-CA"]["housing-rent-arrears"] = ("Droit du logement — paiement du loyer", "Justice pas-à-pas", "https://stepstojustice.ca/fr/legal-topic/housing-law/")
-GUIDE_SOURCES["employment"]["en-CA"]["employment-safety"] = ("What should I do if my work is not safe?", "Steps to Justice", "https://stepstojustice.ca/questions/employment-and-work/what-should-i-do-if-my-work-not-safe/")
-GUIDE_SOURCES["employment"]["fr-CA"]["employment-safety"] = ("Emploi et travail", "Justice pas-à-pas", "https://stepstojustice.ca/fr/legal-topic/employment-and-work/")
-GUIDE_SOURCES["consumer"]["en-CA"]["consumer-debt-lawsuit"] = ("Being sued in Small Claims Court", "Ontario", "https://www.ontario.ca/page/being-sued-small-claims-court")
-GUIDE_SOURCES["consumer"]["fr-CA"]["consumer-debt-lawsuit"] = ("Dettes et droits des consommateurs", "Justice pas-à-pas", "https://stepstojustice.ca/fr/legal-topic/debt-and-consumer-rights/")
-GUIDE_SOURCES["employment"]["en-CA"]["employment-harassment"] = ("Workplace violence and harassment", "Steps to Justice", "https://stepstojustice.ca/legal-topic/employment-and-work/safety-work/workplace-violence-and-harassment/")
-GUIDE_SOURCES["employment"]["fr-CA"]["employment-harassment"] = ("Emploi et travail", "Justice pas-à-pas", "https://stepstojustice.ca/fr/legal-topic/employment-and-work/")
-GUIDE_SOURCES["family"]["en-CA"]["family-safety"] = ("Where can I find help if I have experienced partner abuse?", "Steps to Justice", "https://stepstojustice.ca/steps/family-law/1-get-help-right-away-if-you-are-danger/")
-GUIDE_SOURCES["family"]["fr-CA"]["family-safety"] = ("Droit de la famille", "Justice pas-à-pas", "https://stepstojustice.ca/fr/legal-topic/family-law/")
+GUIDE_SOURCES: dict[str, dict[str, dict[str, tuple[str, str, str]]]] = {
+    "housing": {
+        "en-CA": {
+            "housing-repairs": ("Landlord and Tenant Board — Maintenance and Repairs", "Landlord and Tenant Board", "https://tribunalsontario.ca/documents/ltb/Brochures/Maintenance%20and%20Repairs.html"),
+            "housing-rta": ("Residential Tenancies Act, 2006", "Ontario e-Laws", "https://www.ontario.ca/laws/statute/06r17"),
+            "housing-rent-arrears": ("Interpretation Guideline 11 — Rent Arrears", "Landlord and Tenant Board", "https://tribunalsontario.ca/documents/ltb/Interpretation%20Guidelines/11%20-%20Rent%20Arrears.html"),
+            "housing-rent-increase": ("Renting in Ontario: Your rights", "Government of Ontario", "https://www.ontario.ca/page/renting-ontario-your-rights"),
+        },
+        "fr-CA": {
+            "housing-repairs": ("Commission de la location immobilière — Entretien et réparations", "Commission de la location immobilière", "https://tm2.tribunalsontario.ca/documents/cli/Brochures%20%28fr%29/Maintenance%20and%20Repairs_FR.html"),
+            "housing-rta": ("Loi de 2006 sur la location à usage d’habitation", "Lois-en-ligne de l’Ontario", "https://www.ontario.ca/lois/loi/06r17"),
+            "housing-rent-arrears": ("Ligne directrice 11 — Arriéré de loyer", "Commission de la location immobilière", "https://tm2.tribunalsontario.ca/documents/cli/Interpretation%20Guidelines%20%28fr%29/11%20-%20Arriere%20de%20loyer.html"),
+            "housing-rent-increase": ("La location en Ontario : vos droits", "Gouvernement de l’Ontario", "https://www.ontario.ca/fr/page/la-location-en-ontario-vos-droits"),
+        },
+    },
+    "employment": {
+        "en-CA": {
+            "employment-esa": ("Employment Standards Act, 2000", "Ontario e-Laws", "https://www.ontario.ca/laws/statute/00e41"),
+            "employment-claim": ("Filing a claim under the Employment Standards Act", "Government of Ontario", "https://www.ontario.ca/page/employment-standards-claim"),
+            "employment-termination": ("Termination of employment — ESA guide", "Government of Ontario", "https://www.ontario.ca/document/your-guide-employment-standards-act-0/termination-employment"),
+            "employment-safety": ("Occupational Health and Safety Act", "Ontario e-Laws", "https://www.ontario.ca/laws/statute/90o01"),
+            "employment-harassment": ("Code of Practice to Address Workplace Harassment", "Government of Ontario", "https://www.ontario.ca/page/code-practice-address-workplace-harassment"),
+        },
+        "fr-CA": {
+            "employment-esa": ("Loi de 2000 sur les normes d’emploi", "Lois-en-ligne de l’Ontario", "https://www.ontario.ca/lois/loi/00e41"),
+            "employment-claim": ("Déposer une réclamation — guide de la Loi sur les normes d’emploi", "Gouvernement de l’Ontario", "https://www.ontario.ca/fr/document/votre-guide-de-la-loi-sur-les-normes-demploi-0/depot-dune-reclamation"),
+            "employment-termination": ("Licenciement et cessation d’emploi — guide de la Loi sur les normes d’emploi", "Gouvernement de l’Ontario", "https://www.ontario.ca/fr/document/guide-de-politique-et-dinterpretation-de-la-loi-sur-les-normes-demploi/partie-xv-licenciement-et-cessation-demploi"),
+            "employment-safety": ("Loi sur la santé et la sécurité au travail", "Lois-en-ligne de l’Ontario", "https://www.ontario.ca/lois/loi/90o01"),
+            "employment-harassment": ("Code de pratique sur le harcèlement au travail", "Gouvernement de l’Ontario", "https://www.ontario.ca/fr/page/code-de-pratique-sur-le-harcelement-au-travail"),
+        },
+    },
+    "income-assistance": {
+        "en-CA": {
+            "benefits-review": ("Internal reviews and appeals for social assistance", "Government of Ontario", "https://www.ontario.ca/page/internal-reviews-and-appeals-social-assistance"),
+            "income-apply": ("Social assistance — Ontario Works and ODSP", "Government of Ontario", "https://www.ontario.ca/page/social-assistance"),
+        },
+        "fr-CA": {
+            "benefits-review": ("Révisions internes et appels en matière d’aide sociale", "Gouvernement de l’Ontario", "https://www.ontario.ca/fr/page/revisions-internes-et-appels-en-matiere-daide-sociale"),
+            "income-apply": ("Aide sociale — Ontario au travail et POSPH", "Gouvernement de l’Ontario", "https://www.ontario.ca/fr/page/aide-sociale"),
+        },
+    },
+    "consumer": {
+        "en-CA": {
+            "consumer-complaint": ("Filing a consumer complaint", "Government of Ontario", "https://www.ontario.ca/page/filing-consumer-complaint"),
+            "consumer-act": ("Consumer Protection Act, 2002", "Ontario e-Laws", "https://www.ontario.ca/laws/statute/02c30"),
+            "consumer-collections": ("Collection and Debt Settlement Services Act", "Ontario e-Laws", "https://www.ontario.ca/laws/statute/90c14"),
+            "consumer-scam": ("Report fraud and cybercrime", "Canadian Anti-Fraud Centre", "https://antifraudcentre-centreantifraude.ca/report-signalez-eng.htm"),
+            "consumer-debt-lawsuit": ("Being sued in Small Claims Court", "Government of Ontario", "https://www.ontario.ca/page/being-sued-small-claims-court"),
+        },
+        "fr-CA": {
+            "consumer-complaint": ("Déposer une plainte à titre de consommateur", "Gouvernement de l’Ontario", "https://www.ontario.ca/fr/page/deposer-une-plainte-titre-de-consommateur"),
+            "consumer-act": ("Loi de 2002 sur la protection du consommateur", "Lois-en-ligne de l’Ontario", "https://www.ontario.ca/lois/loi/02c30"),
+            "consumer-collections": ("Loi sur les services de recouvrement et de règlement de dette", "Lois-en-ligne de l’Ontario", "https://www.ontario.ca/lois/loi/90c14"),
+            "consumer-scam": ("Signaler les cas de fraude et de cybercriminalité", "Centre antifraude du Canada", "https://centreantifraude.ca/report-signalez-fra.htm"),
+            "consumer-debt-lawsuit": ("Cour des petites créances : être poursuivi en justice", "Gouvernement de l’Ontario", "https://www.ontario.ca/fr/page/cour-des-petites-creances-etre-poursuivi-en-justice"),
+        },
+    },
+    "family": {
+        "en-CA": {
+            "family-guide": ("Guide to procedures in family court", "Government of Ontario", "https://www.ontario.ca/document/guide-procedures-family-court"),
+            "family-steps": ("Divorce Act", "Justice Laws Website — Government of Canada", "https://laws-lois.justice.gc.ca/eng/acts/D-3.4/"),
+            "family-support": ("Family Law Act", "Ontario e-Laws", "https://www.ontario.ca/laws/statute/90f03"),
+            "family-safety": ("Family Law Act — restraining orders", "Ontario e-Laws", "https://www.ontario.ca/laws/statute/90f03"),
+        },
+        "fr-CA": {
+            "family-guide": ("Guide des procédures à la Cour de la famille", "Gouvernement de l’Ontario", "https://www.ontario.ca/fr/document/guide-des-procedures-la-cour-de-la-famille"),
+            "family-steps": ("Loi sur le divorce", "Justice Canada — Lois codifiées", "https://laws-lois.justice.gc.ca/fra/lois/D-3.4/"),
+            "family-support": ("Loi sur le droit de la famille", "Lois-en-ligne de l’Ontario", "https://www.ontario.ca/lois/loi/90f03"),
+            "family-safety": ("Loi sur le droit de la famille — ordonnances de ne pas faire", "Lois-en-ligne de l’Ontario", "https://www.ontario.ca/lois/loi/90f03"),
+        },
+    },
+}
+
+ISSUE_SOURCE_IDS: dict[str, dict[str, tuple[str, ...]]] = {
+    "housing": {
+        "repairs_or_maintenance": ("housing-repairs", "housing-rta"),
+        "rent_or_payment": ("housing-rent-arrears", "housing-rta"),
+        "rent_increase": ("housing-rent-increase", "housing-rta"),
+    },
+    "employment": {
+        "unpaid_wages": ("employment-esa", "employment-claim"),
+        "termination": ("employment-termination", "employment-esa"),
+        "workplace_harassment": ("employment-harassment",),
+        "workplace_safety": ("employment-safety",),
+    },
+    "family": {
+        "separation_or_divorce": ("family-guide", "family-steps"),
+        "child_or_spousal_support": ("family-guide", "family-support", "family-steps"),
+        "family_safety": ("family-guide", "family-safety"),
+    },
+    "income-assistance": {
+        "benefits_application": ("income-apply",),
+        "benefits_denial_or_cutoff": ("benefits-review",),
+    },
+    "consumer": {
+        "refund_or_product": ("consumer-complaint", "consumer-act"),
+        "debt_or_collections": ("consumer-collections",),
+        "debt_lawsuit": ("consumer-debt-lawsuit",),
+        "scam_or_identity_theft": ("consumer-scam",),
+    },
+}
 
 EXTRA_SOURCE_IDS = {
-    "en-CA": ["en-ltb-n12-instructions", "en-ltb-brochure", "en-housing-rule-update", "en-ltb-guideline-12"],
-    "fr-CA": ["fr-housing-rule-update", "fr-ltb-guideline-12"],
+    "en-CA": ["en-n12-overview", "en-ltb-n12-instructions", "en-ltb-brochure", "en-ltb-guideline-12"],
+    "fr-CA": ["fr-n12-overview", "fr-n12-step-1", "fr-housing-rule-update", "fr-ltb-guideline-12"],
 }
 
 
@@ -230,17 +300,37 @@ def search_legal_sources(query: str, locale: str) -> dict[str, Any]:
 
     topic = triage.get("topic")
     issue_type = triage.get("issue_type")
-    if topic in TOPIC_GUIDES and issue_type in TOPIC_GUIDES[topic]:
-        localized_guide = TOPIC_GUIDES[topic][issue_type].get(locale)
-        if localized_guide:
-            guide_source_map = GUIDE_SOURCES[topic][locale]
-            source_ids = {step["sourceId"] for step in localized_guide["steps"]}
-            sources = [{"id": sid, "title": guide_source_map[sid][0], "publisher": guide_source_map[sid][1], "url": guide_source_map[sid][2], "locale": locale, "reviewed": "2026-12-16", "summary": localized_guide["title"]} for sid in sorted(source_ids)]
-            return {**triage, "status": "matched", "sources": sources, "coverage": f"Issue-specific guide based on official Ontario and community legal education sources. Review date: 2026-12-16."}
     if triage["status"] != "matched":
         return {**triage, "sources": [], "coverage": ""}
 
-    data = load_sources()
+    # The N12 collection is exclusively for landlord/purchaser own-use notices.
+    # Other issues use their own official mapping and never fall through to N12.
+    if topic == "housing" and issue_type == "n12_landlord_personal_use":
+        data = load_sources()
+    else:
+        source_ids = set(ISSUE_SOURCE_IDS.get(topic or "", {}).get(issue_type or "", ()))
+        localized_guide = TOPIC_GUIDES.get(topic or "", {}).get(issue_type or "", {}).get(locale)
+        if localized_guide:
+            source_ids.update(step["sourceId"] for step in localized_guide["steps"])
+        source_map = GUIDE_SOURCES.get(topic or "", {}).get(locale, {})
+        if source_ids and source_ids.issubset(source_map):
+            sources = [
+                {"id": sid, "title": source_map[sid][0], "publisher": source_map[sid][1],
+                 "url": source_map[sid][2], "locale": locale, "reviewed": "2026-12-18",
+                 "summary": localized_guide["title"] if localized_guide else issue_type or ""}
+                for sid in sorted(source_ids)
+            ]
+            coverage = (
+                "Issue-specific guided content links to official legal sources. Source review date: 2026-12-18."
+                if localized_guide else
+                "Official issue-relevant source links are provided. A full step-by-step pathway is not available for this issue. Source review date: 2026-12-18."
+            )
+            return {**triage, "status": "matched", "sources": sources, "coverage": coverage}
+        return {
+            **triage, "status": "no_verified_source", "sources": [],
+            "coverage": "No issue-specific source mapping is available. A general official topic resource is shown instead.",
+            "topic_resource": triage.get("topic_resource", {}),
+        }
     localized = data["locales"].get(locale)
     if not localized:
         return {
@@ -289,7 +379,8 @@ def match_guided_pathway(topic: str, issue_type: str, locale: str) -> dict[str, 
         if localized_guide:
             source_map = GUIDE_SOURCES[topic][locale]
             ids = {step["sourceId"] for step in localized_guide["steps"]}
-            sources = [{"id": sid, "title": source_map[sid][0], "publisher": source_map[sid][1], "url": source_map[sid][2], "locale": locale, "reviewed": "2026-12-16", "summary": localized_guide["title"]} for sid in sorted(ids)]
+            ids.update(ISSUE_SOURCE_IDS.get(topic, {}).get(issue_type, ()))
+            sources = [{"id": sid, "title": source_map[sid][0], "publisher": source_map[sid][1], "url": source_map[sid][2], "locale": locale, "reviewed": "2026-12-18", "summary": localized_guide["title"]} for sid in sorted(ids)]
             return {"status":"matched", "locale":locale, "title":localized_guide["title"], "steps":localized_guide["steps"], "required_docs":localized_guide["documents"], "next_steps":[], "after_move_out":"", "sources":sources}
     data = load_sources()
     if topic != "housing" or issue_type not in {"n12_landlord_personal_use", "N12"}:

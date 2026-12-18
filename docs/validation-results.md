@@ -27,9 +27,9 @@ The local directory API is available at `/api/clinic-directory/lookup` and `/api
 
 ## Current automated suite
 
-The current project suite contains 109 passing tests, including browser user journeys through the actual application template, runtime and FastAPI routes. A controlled OpenAI-compatible endpoint is used for model protocol journeys. It does not stand in for live third-party provider connectivity.
+The current project suite contains 115 passing tests, including browser user journeys through the actual application template, runtime and FastAPI routes. A controlled OpenAI-compatible endpoint is used for model protocol journeys. It does not stand in for live third-party provider connectivity.
 
-The browser journeys cover first-party directory search, no external directory requests, bilingual navigation, five topic-starter interactions, responsive reflow at a 320-pixel viewport, matching topic-card and legal-help tile sizing, initially hidden directory status feedback (no empty-state bar), the Steps to Justice-aligned landing-page copy in English and French, display settings, BYOK routing, internal agent delegation, private intake isolation, action confirmation, local printable packet behavior and model response-size limits.
+The browser journeys cover first-party directory search, no external directory requests, bilingual navigation, five topic-starter interactions, responsive reflow at a 320-pixel viewport, matching topic-card and legal-help tile sizing, initially hidden directory status feedback (no empty-state bar), the reference-aligned landing-page copy in English and French, display settings, BYOK routing, internal agent delegation, private intake isolation, action confirmation, local printable packet behavior and model response-size limits. Legal-source policy tests ensure Steps to Justice appears only in design/reference documentation and is absent from application code, source catalogues and pathway content. The 17 classified legal issue types resolve to official issue-specific sources where supported; non-N12 issues cannot fall through to the dedicated N12 corpus.
 
 ## Package and deployment
 
@@ -45,3 +45,7 @@ Vercel deployment is configured by the root `vercel.json`. One Python function s
 - Legal guides and deadline wording have not received legal-professional approval.
 - The PII scanner is a limited pattern detector, not a comprehensive privacy guarantee.
 - Manual accessibility review remains outstanding; no formal WCAG certification is claimed.
+
+## Legal source architecture update
+
+The resident-facing legal source catalogue now uses official Ontario and federal legislation, court and tribunal materials, and government-agency guidance. The Steps to Justice website is retained only as a UI/UX and information-architecture reference in project documentation; it is not present in application code, legal source data, issue pathways or citations. English and French source mappings are maintained for the 17 recognized issue categories. A non-N12 query cannot receive N12-specific citations.
