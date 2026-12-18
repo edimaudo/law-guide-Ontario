@@ -170,12 +170,13 @@ def test_bilingual_search_and_read_only_directory_stay_inside_law_guide(live_ser
 
         assert page.locator("#search-input").is_visible()
         assert page.locator("#guided").is_hidden()
-        assert page.locator("#legal-help").evaluate("el => el.parentElement.classList.contains('topic-grid')")
+        assert page.locator("#legal-help").evaluate("el => el.parentElement.classList.contains('legal-help-section')")
+        assert page.locator(".legal-help-section").evaluate("el => el.previousElementSibling.classList.contains('topic-grid')")
         assert page.locator("#clinic-status").is_hidden()
         assert page.locator("#clinic-status").inner_text() == ""
-        help_height = page.locator("#support-title").evaluate("el => Math.round(el.getBoundingClientRect().height)")
-        topic_height = page.locator(".topic-card").first.evaluate("el => Math.round(el.getBoundingClientRect().height)")
-        assert abs(help_height - topic_height) <= 2
+        topic_bottom = page.locator(".topic-grid").evaluate("el => el.getBoundingClientRect().bottom")
+        help_top = page.locator(".legal-help-section").evaluate("el => el.getBoundingClientRect().top")
+        assert help_top > topic_bottom + 20
         page.locator(".topic-card.topic-housing").click()
         assert page.locator("#search-input").input_value() == "My landlord says they want to move in"
         page.locator("#search-input").fill("My landlord says a family member wants to move in.")
@@ -206,9 +207,8 @@ def test_bilingual_search_and_read_only_directory_stay_inside_law_guide(live_ser
         assert french_page.locator("html").get_attribute("lang") == "fr-CA"
         assert french_page.locator("#search-input").is_visible()
         assert french_page.locator("#clinic-status").is_hidden()
-        french_help_height = french_page.locator("#support-title").evaluate("el => Math.round(el.getBoundingClientRect().height)")
-        french_topic_height = french_page.locator(".topic-card").first.evaluate("el => Math.round(el.getBoundingClientRect().height)")
-        assert abs(french_help_height - french_topic_height) <= 2
+        assert french_page.locator("#legal-help").evaluate("el => el.parentElement.classList.contains('legal-help-section')")
+        assert french_page.locator("#legal-help-heading").inner_text() == "Trouver de l’aide juridique gratuite"
         french_page.locator(".topic-card.topic-family").click()
         assert french_page.locator("#search-input").input_value() == "Je me sépare de mon conjoint"
         assert not errors, errors

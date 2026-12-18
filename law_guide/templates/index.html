@@ -64,26 +64,6 @@
           <span class="topic-card-copy"><span class="topic-card-title">{{ "Travail" if locale == "fr-CA" else "Work" }}</span><span class="topic-card-detail">{{ "Salaire, congédiement ou sécurité" if locale == "fr-CA" else "Pay, job loss or safety" }}</span></span>
           <svg class="topic-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6"></path></svg>
         </button>
-        <details class="legal-help-card" id="legal-help">
-          <summary class="legal-help-summary" id="support-title">
-            <span class="topic-icon legal-help-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6M9 9h.01M15 9h.01"></path></svg></span>
-            <span class="topic-card-copy"><span class="topic-card-title" data-i18n="legalHelpTitle">Find free legal help</span><span class="topic-card-detail" data-i18n="legalHelpDescription">Search the community legal clinic directory.</span></span>
-            <svg class="topic-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6"></path></svg>
-          </summary>
-          <div class="legal-help-content">
-            <form id="clinic-form" class="clinic-form">
-              <div class="form-field clinic-mode-field">
-                <label for="clinic-search-mode">{{ "Rechercher par" if locale == "fr-CA" else "Search by" }}</label>
-                <select id="clinic-search-mode"><option value="postal">{{ "Préfixe postal" if locale == "fr-CA" else "Postal prefix" }}</option><option value="location">{{ "Ville, région ou nom de clinique" if locale == "fr-CA" else "City, region or clinic name" }}</option></select>
-              </div>
-              <div id="clinic-postal-wrap" class="form-field"><label for="clinic-postal-prefix" data-i18n="postalPrefix">First 3 characters of your postal code</label><input id="clinic-postal-prefix" type="text" inputmode="text" maxlength="3" pattern="[A-Za-z][0-9][A-Za-z]" autocomplete="postal-code" placeholder="M3J" aria-describedby="clinic-prefix-help"><p class="field-hint" id="clinic-prefix-help" data-i18n="clinicPrefixHint">Enter only these 3 characters, not your full postal code or address.</p></div>
-              <div id="clinic-location-wrap" class="form-field" hidden><label for="clinic-location-query">{{ "Ville, région ou nom de clinique" if locale == "fr-CA" else "City, region or clinic name" }}</label><input id="clinic-location-query" type="text" maxlength="80" autocomplete="off" placeholder="Ottawa" aria-describedby="clinic-location-help"><p class="field-hint" id="clinic-location-help">{{ "Entrez une ville ou un nom de clinique, pas votre adresse personnelle." if locale == "fr-CA" else "Enter a city or clinic name, not your home address." }}</p></div>
-              <button class="secondary-button" type="submit" data-i18n="findClinic">Find clinics</button>
-              <p class="clinic-status" id="clinic-status" role="status" aria-live="polite" aria-atomic="true" hidden></p>
-              <div id="clinic-results" class="clinic-results" aria-live="polite"></div>
-            </form>
-          </div>
-        </details>
         <button class="topic-card topic-family" type="button" data-example-query="{{ 'Je me sépare de mon conjoint' if locale == 'fr-CA' else 'I am separating from my spouse' }}">
           <span class="topic-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><path d="M3.5 20v-1.5A5.5 5.5 0 0 1 9 13h1a5.5 5.5 0 0 1 5.5 5.5V20M16 5.5a3 3 0 0 1 0 5.8M17 14a5.2 5.2 0 0 1 3.5 4.9V20"></path></svg></span>
           <span class="topic-card-copy"><span class="topic-card-title">{{ "Famille" if locale == "fr-CA" else "Family" }}</span><span class="topic-card-detail">{{ "Séparation, soutien ou sécurité" if locale == "fr-CA" else "Separation, support or safety" }}</span></span>
@@ -100,6 +80,32 @@
           <svg class="topic-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6"></path></svg>
         </button>
       </div>
+      <section class="legal-help-section" aria-labelledby="legal-help-heading">
+        <div class="legal-help-section-heading">
+          <h2 id="legal-help-heading" data-i18n="legalHelpTitle">Find free legal help</h2>
+          <p data-i18n="legalHelpDescription">Search the community legal clinic directory.</p>
+        </div>
+        <details class="legal-help-card" id="legal-help">
+          <summary class="legal-help-summary" id="support-title">
+            <span class="topic-icon legal-help-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6M9 9h.01M15 9h.01"></path></svg></span>
+            <span class="legal-help-action" data-i18n="legalHelpAction">Search the directory</span>
+            <svg class="topic-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6"></path></svg>
+          </summary>
+          <div class="legal-help-content">
+            <form id="clinic-form" class="clinic-form">
+              <div class="form-field clinic-mode-field">
+                <label for="clinic-search-mode">{{ "Rechercher par" if locale == "fr-CA" else "Search by" }}</label>
+                <select id="clinic-search-mode"><option value="postal">{{ "Préfixe postal" if locale == "fr-CA" else "Postal prefix" }}</option><option value="location">{{ "Ville, région ou nom de clinique" if locale == "fr-CA" else "City, region or clinic name" }}</option></select>
+              </div>
+              <div id="clinic-postal-wrap" class="form-field"><label for="clinic-postal-prefix" data-i18n="postalPrefix">First 3 characters of your postal code</label><input id="clinic-postal-prefix" type="text" inputmode="text" maxlength="3" pattern="[A-Za-z][0-9][A-Za-z]" autocomplete="postal-code" placeholder="M3J" aria-describedby="clinic-prefix-help"><p class="field-hint" id="clinic-prefix-help" data-i18n="clinicPrefixHint">Enter only these 3 characters, not your full postal code or address.</p></div>
+              <div id="clinic-location-wrap" class="form-field" hidden><label for="clinic-location-query">{{ "Ville, région ou nom de clinique" if locale == "fr-CA" else "City, region or clinic name" }}</label><input id="clinic-location-query" type="text" maxlength="80" autocomplete="off" placeholder="Ottawa" aria-describedby="clinic-location-help"><p class="field-hint" id="clinic-location-help">{{ "Entrez une ville ou un nom de clinique, pas votre adresse personnelle." if locale == "fr-CA" else "Enter a city or clinic name, not your home address." }}</p></div>
+              <button class="secondary-button" type="submit" data-i18n="findClinic">Find clinics</button>
+              <p class="clinic-status" id="clinic-status" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+              <div id="clinic-results" class="clinic-results" aria-live="polite"></div>
+            </form>
+          </div>
+        </details>
+      </section>
     </section>
 
     <section class="results-section" id="guided" aria-labelledby="results-heading" hidden>

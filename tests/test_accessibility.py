@@ -156,9 +156,12 @@ def test_status_notice_and_high_contrast_pairs_meet_wcag_aa():
 def test_read_only_directory_is_embedded_in_the_main_application():
     assert 'id="legal-help"' in HTML
     assert 'class="legal-help-card" id="legal-help"' in HTML
+    assert 'class="legal-help-section" aria-labelledby="legal-help-heading"' in HTML
+    assert 'data-i18n="legalHelpAction"' in HTML
+    assert HTML.index('class="topic-grid"') < HTML.index('class="legal-help-section"')
     assert 'id="clinic-status" role="status" aria-live="polite" aria-atomic="true" hidden' in HTML
     assert 'support-section' not in HTML and 'support-section' not in CSS
-    assert '.legal-help-card[open] { grid-column: 1 / -1; }' in CSS
+    assert '.legal-help-card[open] { grid-column: 1 / -1; }' not in CSS
     assert '#clinic-status.error { border: 0; background: transparent;' in CSS
     assert 'id="clinic-form"' in HTML
     assert 'id="clinic-search-mode"' in HTML
@@ -280,3 +283,12 @@ def test_assistant_settings_copy_is_accurate_and_dialog_has_no_empty_footer_bar(
     assert 'class="dialog-actions"><button' not in assistant
     assert 'class="inline-actions"' in assistant
 
+
+
+def test_light_mode_interactive_borders_are_visible():
+    assert contrast('#88888e', '#ffffff') >= 3.0
+    assert contrast('#88888e', '#f5f5f7') >= 3.0
+    assert '--border: #88888e;' in CSS
+    assert '--border-subtle: #c7c7cc;' in CSS
+    assert '.topic-card {' in CSS and 'border: 1px solid var(--border);' in CSS
+    assert '.legal-help-summary {' in CSS and 'border: 1px solid var(--border);' in CSS
