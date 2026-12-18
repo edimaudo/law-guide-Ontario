@@ -137,11 +137,36 @@ async def validation_error_handler(request: Request, exc: RequestValidationError
     return PlainTextResponse("The submitted information is not valid.", status_code=422)
 
 
+def _error_locale(request: Request) -> str:
+    locale = request.query_params.get("lang") or request.cookies.get("lgo_locale", "en-CA")
+    return locale if locale in {"en-CA", "fr-CA"} else "en-CA"
+
+
 @app.exception_handler(StarletteHTTPException)
 async def http_error_handler(request: Request, exc: StarletteHTTPException):
     if request.url.path.startswith("/api/"):
         return JSONResponse({"error": "The request could not be completed."}, status_code=exc.status_code)
-    return PlainTextResponse("Page not found.", status_code=exc.status_code)
+    if exc.status_code in {404, 500}:
+        locale = _error_locale(request)
+        return TEMPLATES.TemplateResponse(
+            request,
+            "error.html",
+            {"locale": locale, "status_code": exc.status_code},
+            status_code=exc.status_code,
+        )
+    return PlainTextResponse("The request could not be completed.", status_code=exc.status_code)
+
+
+@app.exception_handler(Exception)
+async def unhandled_error_handler(request: Request, exc: Exception):
+    if request.url.path.startswith("/api/"):
+        return JSONResponse({"error": "Something went wrong. Please try again."}, status_code=500)
+    return TEMPLATES.TemplateResponse(
+        request,
+        "error.html",
+        {"locale": _error_locale(request), "status_code": 500},
+        status_code=500,
+    )
 
 
 @app.get("/", response_class=HTMLResponse, name="home")

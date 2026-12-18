@@ -262,3 +262,22 @@ def test_search_routes_new_housing_employment_and_family_pathways():
         assert len(pathway.json()["steps"]) == 3
 
 
+
+
+def test_custom_404_page_is_bilingual_and_keeps_the_http_status():
+    from fastapi.testclient import TestClient
+    client = TestClient(app)
+    english = client.get("/this-page-does-not-exist?lang=en-CA")
+    french = client.get("/this-page-does-not-exist?lang=fr-CA")
+    assert english.status_code == 404
+    assert "This page can’t be found." in english.text
+    assert 'href="/"' in english.text
+    assert french.status_code == 404
+    assert "Cette page est introuvable." in french.text
+
+
+def test_api_404_remains_json_instead_of_returning_an_html_error_page():
+    response = main_client.get("/api/this-endpoint-does-not-exist")
+    assert response.status_code == 404
+    assert response.headers["content-type"].startswith("application/json")
+    assert response.json()["error"]
