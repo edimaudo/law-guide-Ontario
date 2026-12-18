@@ -4,7 +4,6 @@ jinja2<4.0,>=3.1
 pydantic<3.0,>=2.7
 reportlab<5.0,>=4.2
 pypdf<7,>=5
-httpx<1.0,>=0.27
 
 [test]
 httpx<1.0,>=0.27

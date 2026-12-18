@@ -155,6 +155,11 @@ def test_status_notice_and_high_contrast_pairs_meet_wcag_aa():
 
 def test_read_only_directory_is_embedded_in_the_main_application():
     assert 'id="legal-help"' in HTML
+    assert 'class="legal-help-card" id="legal-help"' in HTML
+    assert 'id="clinic-status" role="status" aria-live="polite" aria-atomic="true" hidden' in HTML
+    assert 'support-section' not in HTML and 'support-section' not in CSS
+    assert '.legal-help-card[open] { grid-column: 1 / -1; }' in CSS
+    assert '#clinic-status.error { border: 0; background: transparent;' in CSS
     assert 'id="clinic-form"' in HTML
     assert 'id="clinic-search-mode"' in HTML
     assert 'id="clinic-results"' in HTML

@@ -1,3 +1,2 @@
 agentic_pii_guard
-clinic_finder
 law_guide

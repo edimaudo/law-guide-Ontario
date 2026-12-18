@@ -22,14 +22,14 @@ The local directory API is available at `/api/clinic-directory/lookup` and `/api
 - Browser-local encrypted case vault and encrypted backup export/import.
 - Built-in read-only Ontario community legal clinic directory with 82 source-attributed records.
 - Weekly CLEO source-change review workflow; changed data is reviewed before publication.
-- Bilingual interface with the Apple HIG-informed system visual language, five uniform topic choices, accessibility preferences, light/dark themes and responsive layout.
+- Bilingual interface with the Apple HIG-informed system visual language, five uniform topic choices plus a prominent sixth legal-help entry point in the same grid, accessibility preferences, light/dark themes and responsive layout.
 - Standalone `agentic_pii_guard` package.
 
 ## Current automated suite
 
 The current project suite contains 109 passing tests, including browser user journeys through the actual application template, runtime and FastAPI routes. A controlled OpenAI-compatible endpoint is used for model protocol journeys. It does not stand in for live third-party provider connectivity.
 
-The browser journeys cover first-party directory search, no external directory requests, bilingual navigation, five topic-starter interactions, responsive reflow at a 320-pixel viewport, the Steps to Justice-aligned landing-page copy in English and French, display settings, BYOK routing, internal agent delegation, private intake isolation, action confirmation, local printable packet behavior and model response-size limits.
+The browser journeys cover first-party directory search, no external directory requests, bilingual navigation, five topic-starter interactions, responsive reflow at a 320-pixel viewport, matching topic-card and legal-help tile sizing, initially hidden directory status feedback (no empty-state bar), the Steps to Justice-aligned landing-page copy in English and French, display settings, BYOK routing, internal agent delegation, private intake isolation, action confirmation, local printable packet behavior and model response-size limits.
 
 ## Package and deployment
 

@@ -481,12 +481,60 @@ input[type="checkbox"], input[type="radio"] { width: 1.1rem; height: 1.1rem; acc
 .clarification-options .secondary-button { min-height: 44px; max-width: 100%; white-space: normal; text-align: start; }
 #topic-resource { display: inline-flex; align-items: center; min-height: 44px; margin-block-start: .5rem; font-weight: 600; }
 
-.support-section { margin: .75rem 0 1rem; padding: .25rem 0 0; border-top: 1px solid var(--border-subtle); }
-.support-section .tool-disclosure { border-top: 0; }
-.support-section .tool-disclosure > summary { min-height: 3.5rem; font-size: 1rem; }
-.clinic-form { max-width: 46rem; }
-.clinic-form .form-field { max-width: 30rem; }
-.clinic-form .secondary-button { margin-top: .7rem; }
+/* Legal help is a peer entry point in the topic grid, not a footer disclosure. */
+.legal-help-card { min-width: 0; margin: 0; }
+.legal-help-summary {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) 1.1rem;
+  align-items: center;
+  gap: .85rem;
+  min-height: 5.5rem;
+  padding: .85rem 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+  transition: border-color .14s ease, background-color .14s ease, box-shadow .14s ease;
+}
+.legal-help-summary::-webkit-details-marker { display: none; }
+.legal-help-summary:hover { border-color: color-mix(in srgb, var(--primary) 48%, var(--border)); box-shadow: var(--shadow-card); }
+.legal-help-summary:active { background: var(--surface-secondary); }
+.legal-help-icon { background: var(--primary-soft); color: var(--primary); }
+.legal-help-summary .topic-card-detail { line-height: 1.4; }
+.legal-help-card[open] { grid-column: 1 / -1; }
+.legal-help-card[open] .legal-help-summary { border-radius: 12px 12px 0 0; border-bottom-color: transparent; }
+.legal-help-card[open] .legal-help-summary .topic-arrow { transform: rotate(90deg); }
+.legal-help-content {
+  padding: 1.15rem 1rem 1.25rem;
+  border: 1px solid var(--border-subtle);
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+  background: var(--surface);
+}
+.clinic-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: .9rem 1.15rem;
+  max-width: 58rem;
+}
+.clinic-form .form-field { max-width: none; min-width: 0; }
+.clinic-form .secondary-button { grid-column: 2; justify-self: start; margin-top: -.15rem; }
+.clinic-form #clinic-status, .clinic-form .clinic-results { grid-column: 1 / -1; }
+/* Directory feedback is inline text, never a framed empty-state bar. */
+#clinic-status {
+  margin: .65rem 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: .9rem;
+  line-height: 1.45;
+}
+#clinic-status.error { border: 0; background: transparent; color: var(--error-ink); }
 .clinic-results { display: grid; gap: .65rem; margin-top: .85rem; }
 .clinic-result-card { padding: .95rem 1rem; border: 1px solid var(--border-subtle); border-radius: 11px; background: var(--surface); }
 .clinic-result-card h3 { margin-bottom: .25rem; }
@@ -588,6 +636,9 @@ input[type="checkbox"], input[type="radio"] { width: 1.1rem; height: 1.1rem; acc
   .step-navigation.has-back { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .step-navigation > button { width: 100%; }
   .date-form, .consent-columns { grid-template-columns: 1fr; }
+  .clinic-form { grid-template-columns: 1fr; }
+  .clinic-form .secondary-button { grid-column: 1; }
+  .clinic-form #clinic-status, .clinic-form .clinic-results { grid-column: 1; }
   .intake-grid, .inspector-grid { grid-template-columns: 1fr; }
   .intake-notes { grid-column: auto; }
   .dialog { width: calc(100% - 1.25rem); max-width: calc(100% - 1.25rem); max-height: calc(100% - 1.25rem); border-radius: 14px; }
