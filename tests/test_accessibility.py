@@ -292,3 +292,21 @@ def test_light_mode_interactive_borders_are_visible():
     assert '--border-subtle: #c7c7cc;' in CSS
     assert '.topic-card {' in CSS and 'border: 1px solid var(--border);' in CSS
     assert '.legal-help-summary {' in CSS and 'border: 1px solid var(--border);' in CSS
+
+
+def test_packet_disclosure_matches_server_and_browser_output_paths():
+    assert 'id="packet-confirm-intro"' in HTML
+    assert 'id="packet-excludes"' in HTML
+    assert 'id="packet-output-hint"' in HTML
+    assert "packetConfirmLocalIntro" in JS and "packetConfirmIntro" in JS
+    assert "packetPrintHint" in JS and "packetDownloadHint" in JS
+    assert "These fields are sent to Law Guide Ontario for PDF creation." in JS
+    assert "not sent to the server, a clinic or an AI provider" in JS
+    assert "ne sont transmis ni au serveur, ni à une clinique, ni à un fournisseur d’IA" in JS
+
+
+def test_general_legal_information_notice_is_present_in_both_locales():
+    assert 'class="legal-notice"' in HTML
+    assert 'data-i18n="legalNotice"' in HTML
+    assert 'general legal information, not legal advice' in JS
+    assert 'renseignements juridiques généraux, et non des avis juridiques' in JS

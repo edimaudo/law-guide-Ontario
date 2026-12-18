@@ -80,34 +80,34 @@
           <svg class="topic-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6"></path></svg>
         </button>
       </div>
-      <section class="legal-help-section" aria-labelledby="legal-help-heading">
-        <div class="legal-help-section-heading">
-          <h2 id="legal-help-heading" data-i18n="legalHelpTitle">Find free legal help</h2>
-          <p data-i18n="legalHelpDescription">Search the community legal clinic directory.</p>
-        </div>
-        <details class="legal-help-card" id="legal-help">
-          <summary class="legal-help-summary" id="support-title">
-            <span class="topic-icon legal-help-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6M9 9h.01M15 9h.01"></path></svg></span>
-            <span class="legal-help-action" data-i18n="legalHelpAction">Search the directory</span>
-            <svg class="topic-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6"></path></svg>
-          </summary>
-          <div class="legal-help-content">
-            <form id="clinic-form" class="clinic-form">
-              <div class="form-field clinic-mode-field">
-                <label for="clinic-search-mode">{{ "Rechercher par" if locale == "fr-CA" else "Search by" }}</label>
-                <select id="clinic-search-mode"><option value="postal">{{ "Préfixe postal" if locale == "fr-CA" else "Postal prefix" }}</option><option value="location">{{ "Ville, région ou nom de clinique" if locale == "fr-CA" else "City, region or clinic name" }}</option></select>
-              </div>
-              <div id="clinic-postal-wrap" class="form-field"><label for="clinic-postal-prefix" data-i18n="postalPrefix">First 3 characters of your postal code</label><input id="clinic-postal-prefix" type="text" inputmode="text" maxlength="3" pattern="[A-Za-z][0-9][A-Za-z]" autocomplete="postal-code" placeholder="M3J" aria-describedby="clinic-prefix-help"><p class="field-hint" id="clinic-prefix-help" data-i18n="clinicPrefixHint">Enter only these 3 characters, not your full postal code or address.</p></div>
-              <div id="clinic-location-wrap" class="form-field" hidden><label for="clinic-location-query">{{ "Ville, région ou nom de clinique" if locale == "fr-CA" else "City, region or clinic name" }}</label><input id="clinic-location-query" type="text" maxlength="80" autocomplete="off" placeholder="Ottawa" aria-describedby="clinic-location-help"><p class="field-hint" id="clinic-location-help">{{ "Entrez une ville ou un nom de clinique, pas votre adresse personnelle." if locale == "fr-CA" else "Enter a city or clinic name, not your home address." }}</p></div>
-              <button class="secondary-button" type="submit" data-i18n="findClinic">Find clinics</button>
-              <p class="clinic-status" id="clinic-status" role="status" aria-live="polite" aria-atomic="true" hidden></p>
-              <div id="clinic-results" class="clinic-results" aria-live="polite"></div>
-            </form>
-          </div>
-        </details>
-      </section>
     </section>
 
+    <section class="legal-help-section" aria-labelledby="legal-help-heading">
+      <div class="legal-help-section-heading">
+        <h2 id="legal-help-heading" data-i18n="legalHelpTitle">Find free legal help</h2>
+        <p data-i18n="legalHelpDescription">Search the community legal clinic directory.</p>
+      </div>
+      <details class="legal-help-card" id="legal-help">
+        <summary class="legal-help-summary" id="support-title">
+          <span class="topic-icon legal-help-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6M9 9h.01M15 9h.01"></path></svg></span>
+          <span class="legal-help-action" data-i18n="legalHelpAction">Search the directory</span>
+          <svg class="topic-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6"></path></svg>
+        </summary>
+        <div class="legal-help-content">
+          <form id="clinic-form" class="clinic-form">
+            <div class="form-field clinic-mode-field">
+              <label for="clinic-search-mode">{{ "Rechercher par" if locale == "fr-CA" else "Search by" }}</label>
+              <select id="clinic-search-mode"><option value="postal">{{ "Préfixe postal" if locale == "fr-CA" else "Postal prefix" }}</option><option value="location">{{ "Ville, région ou nom de clinique" if locale == "fr-CA" else "City, region or clinic name" }}</option></select>
+            </div>
+            <div id="clinic-postal-wrap" class="form-field"><label for="clinic-postal-prefix" data-i18n="postalPrefix">First 3 characters of your postal code</label><input id="clinic-postal-prefix" type="text" inputmode="text" maxlength="3" pattern="[A-Za-z][0-9][A-Za-z]" autocomplete="postal-code" placeholder="M3J" aria-describedby="clinic-prefix-help"><p class="field-hint" id="clinic-prefix-help" data-i18n="clinicPrefixHint">Enter only these 3 characters, not your full postal code or address.</p></div>
+            <div id="clinic-location-wrap" class="form-field" hidden><label for="clinic-location-query">{{ "Ville, région ou nom de clinique" if locale == "fr-CA" else "City, region or clinic name" }}</label><input id="clinic-location-query" type="text" maxlength="80" autocomplete="off" placeholder="Ottawa" aria-describedby="clinic-location-help"><p class="field-hint" id="clinic-location-help">{{ "Entrez une ville ou un nom de clinique, pas votre adresse personnelle." if locale == "fr-CA" else "Enter a city or clinic name, not your home address." }}</p></div>
+            <button class="secondary-button" type="submit" data-i18n="findClinic">Find clinics</button>
+            <p class="clinic-status" id="clinic-status" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+            <div id="clinic-results" class="clinic-results" aria-live="polite"></div>
+          </form>
+        </div>
+      </details>
+    </section>
     <section class="results-section" id="guided" aria-labelledby="results-heading" hidden>
       <h2 id="results-heading" class="visually-hidden" tabindex="-1" data-i18n="resultsTitle">Information for your situation</h2>
 
@@ -311,6 +311,7 @@
         <ul id="inspector-log"><li>{{ "Aucune activité." if locale == "fr-CA" else "No activity yet." }}</li></ul>
       </div>
     </details>
+    <p class="legal-notice" role="note" data-i18n="legalNotice">This site provides general legal information, not legal advice. Its guides cover selected issues and may not account for every rule or exception. Check current official sources and seek advice from a lawyer or licensed paralegal for your situation.</p>
   </main>
 
   <dialog class="dialog" id="assistant-dialog" aria-labelledby="assistant-settings-title">
@@ -410,17 +411,17 @@
     </div>
   </dialog>
 
-  <dialog class="dialog" id="packet-dialog" aria-labelledby="packet-dialog-title" aria-describedby="packet-confirm-intro">
+  <dialog class="dialog" id="packet-dialog" aria-labelledby="packet-dialog-title" aria-describedby="packet-confirm-intro packet-excludes packet-output-hint">
     <div class="dialog-header">
       <h2 id="packet-dialog-title" data-i18n="packetConfirmTitle">Make a printable summary</h2>
       <button class="text-button" type="button" data-close-dialog="packet-dialog" data-i18n="close">Close</button>
     </div>
     <div class="dialog-body">
-      <p id="packet-confirm-intro" data-i18n="packetConfirmIntro">The summary is created on this device. It is not sent outside this website.</p>
+      <p id="packet-confirm-intro" data-i18n="packetConfirmIntro" aria-live="polite">The PDF is prepared by this website from the pathway, checked items and source links. Those fields are sent to Law Guide Ontario for PDF creation. Your search text and private intake details are not included. Nothing is sent to a clinic or AI provider.</p>
       <ul><li data-i18n="packetIncludesPathway">The information shown on this page</li><li data-i18n="packetIncludesChecklist">The items you checked</li><li data-i18n="packetIncludesSources">Links to the sources</li></ul>
-      <p data-i18n="packetExcludes">Your search text and personal details are not included.</p>
-      <label class="setting-check packet-private-choice" for="packet-include-private"><input id="packet-include-private" type="checkbox"><span>{{ "Inclure les renseignements privés saisis ci-dessus dans le document imprimé. Ils ne seront pas transmis à un serveur." if locale == "fr-CA" else "Include the private details entered above in the printed document. They will not be sent to a server." }}</span></label>
-      <p class="field-hint">{{ "Le document s’ouvrira dans un nouvel onglet. Choisissez Enregistrer au format PDF dans la boîte d’impression." if locale == "fr-CA" else "The document opens in a new tab. Choose Save as PDF in the browser print dialog." }}</p>
+      <p id="packet-excludes" data-i18n="packetExcludes">Your search text and private intake details are not included.</p>
+      <label class="setting-check packet-private-choice" for="packet-include-private"><input id="packet-include-private" type="checkbox"><span>{{ "Inclure les renseignements privés saisis ci-dessus dans le document imprimé. Ils resteront dans ce navigateur et ne seront pas transmis au serveur." if locale == "fr-CA" else "Include the private details entered above in the printed document. They stay in this browser and are not sent to the server." }}</span></label>
+      <p class="field-hint" id="packet-output-hint" data-i18n="packetDownloadHint">The PDF will be generated by this website and downloaded to your device.</p>
     </div>
     <div class="dialog-actions">
       <button class="secondary-button" type="button" data-close-dialog="packet-dialog" data-i18n="cancel">Cancel</button>

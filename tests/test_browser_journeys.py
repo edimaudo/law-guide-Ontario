@@ -171,7 +171,8 @@ def test_bilingual_search_and_read_only_directory_stay_inside_law_guide(live_ser
         assert page.locator("#search-input").is_visible()
         assert page.locator("#guided").is_hidden()
         assert page.locator("#legal-help").evaluate("el => el.parentElement.classList.contains('legal-help-section')")
-        assert page.locator(".legal-help-section").evaluate("el => el.previousElementSibling.classList.contains('topic-grid')")
+        assert page.locator(".legal-help-section").evaluate("el => el.parentElement === document.querySelector('main')")
+        assert page.locator(".legal-help-section").evaluate("el => el.previousElementSibling.classList.contains('topic-explorer')")
         assert page.locator("#clinic-status").is_hidden()
         assert page.locator("#clinic-status").inner_text() == ""
         topic_bottom = page.locator(".topic-grid").evaluate("el => el.getBoundingClientRect().bottom")
@@ -208,6 +209,7 @@ def test_bilingual_search_and_read_only_directory_stay_inside_law_guide(live_ser
         assert french_page.locator("#search-input").is_visible()
         assert french_page.locator("#clinic-status").is_hidden()
         assert french_page.locator("#legal-help").evaluate("el => el.parentElement.classList.contains('legal-help-section')")
+        assert french_page.locator(".legal-help-section").evaluate("el => el.parentElement === document.querySelector('main')")
         assert french_page.locator("#legal-help-heading").inner_text() == "Trouver de l’aide juridique gratuite"
         french_page.locator(".topic-card.topic-family").click()
         assert french_page.locator("#search-input").input_value() == "Je me sépare de mon conjoint"

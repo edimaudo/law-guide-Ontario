@@ -17,8 +17,8 @@ The model router is selected by the visitor. The model credential is attached on
 | Full postal code, immigration status, income, issue date, opposing party and private notes | Structured intake held in page memory until cleared or navigation | No | No |
 | Model-provider credential | Browser-origin local storage; attached to selected inference requests only | Sent as request authorization, not prompt text | Yes, only to the visitor-selected model endpoint |
 | Checklist and action plan | Browser-local storage or page memory | No | No |
-| Standard PDF packet | Generated from sanitized pathway/checklist/source data after confirmation | No | No, the PDF is returned by Law Guide Ontario |
-| Optional private-detail print view | Generated locally in a new browser tab after an explicit choice | No | No; the visitor controls printing/saving and must secure the resulting document |
+| Standard downloadable PDF packet | Non-private pathway title/summary, checked checklist items, next steps, legal topic, locale and official source metadata are sent to Law Guide Ontario's own PDF endpoint after confirmation | No | Sent to this application server only; not to a clinic or model provider |
+| Optional private-detail print view | Generated in the browser after an explicit choice; selected intake details are inserted into the local print view | No | No; private intake details are not submitted to the application server. The visitor controls printing/saving and must secure the resulting document |
 
 The PII scanner detects a limited set of common Canadian identifiers. It is not a complete detector for names, narratives, images, scanned documents or all personal information. Visitors should avoid entering identifying details in chat.
 
@@ -44,7 +44,7 @@ The dataset contains 82 organization records attributed to CLEO's March 2026 sou
 - Registered actions are checked against their declared schema before execution.
 - Actions classified as `write` or `irreversible` require a separate confirmation showing their effect and arguments.
 - `search_clinic_directory` is a read-only first-party action and does not transmit user information to any clinic.
-- `prepare_printable_packet` opens a browser-local print view after confirmation. The separate sanitized PDF route accepts only non-private packet content.
+- `prepare_printable_packet` opens a browser-local print view after confirmation. The standard downloadable PDF route sends only its non-private packet fields to Law Guide Ontario for PDF generation. When private details are selected, the interface uses the browser-local print path instead and does not send those details to the server.
 - The browser runtime retains generic support for peer networks and MCP services, but this site's published peer allowlist is empty and its links artifact has no external peer entry.
 - If another site independently loads Law Guide Ontario's public network, its browser runtime executes the network under that caller's policy. Law Guide Ontario does not receive a clinic referral or operate an inbound clinic-integration endpoint.
 
