@@ -213,7 +213,7 @@
                 <div class="form-field"><label for="intake-opposing-party">{{ "Autre partie (facultatif)" if locale == "fr-CA" else "Other party (optional)" }}</label><input id="intake-opposing-party" type="text" maxlength="160"></div>
                 <div class="form-field intake-notes"><label for="intake-private-notes">{{ "Notes privées sur la situation" if locale == "fr-CA" else "Private notes about the situation" }}</label><textarea id="intake-private-notes" rows="4" maxlength="3000"></textarea></div>
               </form>
-              <div class="dialog-actions inline-actions">
+              <div class="inline-actions">
                 <button class="secondary-button" id="clear-private-intake" type="button">{{ "Effacer les renseignements privés" if locale == "fr-CA" else "Clear private details" }}</button>
               </div>
               <p class="field-hint" id="private-intake-status" role="status" aria-live="polite">{{ "Aucun renseignement privé n’est conservé." if locale == "fr-CA" else "No private details are stored." }}</p>
@@ -313,7 +313,7 @@
       <button class="text-button" type="button" data-close-dialog="assistant-dialog" data-i18n="close">Close</button>
     </div>
     <div class="dialog-body">
-      <p>{{ "L’inférence est facultative. Configurez un routeur compatible OpenAI, ou un serveur Ollama local. La clé est stockée dans le stockage local de ce site et n’est envoyée qu’au routeur choisi." if locale == "fr-CA" else "Inference is optional. Configure an OpenAI-compatible router or a local Ollama server. The key is stored in this site's local storage and is sent only to the selected router." }}</p>
+      <p>{{ "Choisissez le fournisseur, le point de terminaison et le modèle utilisés par l’assistant." if locale == "fr-CA" else "Choose the provider, endpoint and model used by the assistant." }}</p>
       <form id="inference-form" class="form-stack">
         <label for="inference-provider">{{ "Fournisseur" if locale == "fr-CA" else "Provider" }}</label>
         <select id="inference-provider">
@@ -325,15 +325,14 @@
         <input id="inference-model" type="text" maxlength="160" required>
         <label for="inference-key">{{ "Clé API" if locale == "fr-CA" else "API key" }}</label>
         <input id="inference-key" type="password" autocomplete="new-password" maxlength="4096">
-        <p class="field-hint">{{ "La clé n’est jamais ajoutée aux URL, instructions, outils, journaux ou demandes aux sites partenaires. Le JavaScript de cette origine peut toutefois y accéder; évitez les scripts tiers inutiles." if locale == "fr-CA" else "The key is never placed in URLs, instructions, tools, logs or peer-site requests. JavaScript on this origin can still access it; avoid unnecessary third-party scripts." }}</p>
-        <div class="dialog-actions inline-actions">
+        <p class="field-hint">{{ "Toute clé API saisie est enregistrée dans le stockage local de ce navigateur et transmise avec les requêtes au point de terminaison configuré. Les scripts exécutés sur ce site peuvent y accéder." if locale == "fr-CA" else "Any API key you enter is saved in this browser’s local storage and sent with requests to the configured endpoint. Scripts running on this site can access it." }}</p>
+        <div class="inline-actions">
           <button class="primary-button" id="save-inference" type="submit">{{ "Enregistrer le routeur" if locale == "fr-CA" else "Save router" }}</button>
           <button class="secondary-button" id="clear-inference" type="button">{{ "Supprimer le profil et la clé" if locale == "fr-CA" else "Delete profile and key" }}</button>
         </div>
-        <p id="inference-status" class="status-line" role="status" aria-live="polite"></p>
+        <p id="inference-status" class="status-line" role="status" aria-live="polite" hidden></p>
       </form>
     </div>
-    <div class="dialog-actions"><button class="secondary-button" type="button" data-close-dialog="assistant-dialog" data-i18n="close">Close</button></div>
   </dialog>
 
   <dialog class="dialog" id="peer-consent-dialog" aria-labelledby="peer-consent-title">

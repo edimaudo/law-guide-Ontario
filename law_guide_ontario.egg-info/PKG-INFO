@@ -17,7 +17,7 @@ Requires-Dist: playwright<2.0,>=1.45; extra == "test"
 
 # Law Guide Ontario
 
-Bilingual, source-backed Ontario legal information and guided pathways. The resident-facing interface pairs a single search entry point with five consistent topic choices, a private case workspace and a read-only directory of community legal clinics. The visual system follows Apple Human Interface Guidelines principles: platform system typography, semantic colour tokens, restrained materials, consistent controls and progressive disclosure. The landing page follows the concise information hierarchy used by Steps to Justice: its headline, supporting sentence and direct search prompt, without extra introductory claims or helper copy.
+Bilingual, source-backed Ontario legal information and guided pathways. The resident-facing interface pairs a single search entry point with five consistent topic choices, a private case workspace and a read-only directory of community legal clinics. The visual system follows Apple Human Interface Guidelines principles: platform system typography, semantic colour tokens, restrained materials, consistent controls and progressive disclosure. Steps to Justice is a UI/UX and information-architecture reference only. It is not used as a legal source, citation, pathway reference or substantive content source. Legal references link to applicable official Ontario or federal legislation, courts, tribunals and government agencies. The legal-source catalogue and pathway mappings do not use Steps to Justice.
 
 ## Product scope
 

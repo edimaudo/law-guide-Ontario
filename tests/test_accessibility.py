@@ -267,3 +267,16 @@ def test_landing_page_copy_follows_steps_to_justice_reference_without_extra_clai
     assert "heroTitle: 'Des renseignements gratuits sur les problèmes juridiques en Ontario.'" in JS
     assert "heroDescription: 'Fiables, pratiques et faciles à comprendre.'" in JS
     assert 'searchHelper:' not in JS
+
+
+def test_assistant_settings_copy_is_accurate_and_dialog_has_no_empty_footer_bar():
+    assistant = HTML.split('<dialog class="dialog" id="assistant-dialog"', 1)[1].split('</dialog>', 1)[0]
+    assert "Choose the provider, endpoint and model used by the assistant." in assistant
+    assert "Any API key you enter is saved in this browser’s local storage and sent with requests to the configured endpoint." in assistant
+    assert "Scripts running on this site can access it." in assistant
+    assert "Inference is optional." not in assistant
+    assert 'id="inference-status" class="status-line" role="status" aria-live="polite" hidden' in assistant
+    assert assistant.count('data-close-dialog="assistant-dialog"') == 1
+    assert 'class="dialog-actions"><button' not in assistant
+    assert 'class="inline-actions"' in assistant
+

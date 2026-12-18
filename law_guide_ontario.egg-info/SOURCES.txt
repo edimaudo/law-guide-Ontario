@@ -35,4 +35,5 @@ tests/test_browser_journeys.py
 tests/test_directory_update.py
 tests/test_pii_package.py
 tests/test_services.py
+tests/test_source_policy.py
 tests/test_triage.py

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://law-guide-ontario.example/schemas/agent-network.schema.json",
+  "title": "Law Guide Ontario resolved Neuro SAN network profile",
+  "type": "object",
+  "required": ["metadata", "tools", "max_steps", "max_execution_seconds"],
+  "properties": {
+    "metadata": {"type": "object", "required": ["description"], "properties": {"description": {"type": "string"}, "tags": {"type": "array", "items": {"type": "string"}}}, "additionalProperties": true},
+    "llm_config": {"type": "object", "properties": {"model_name": {"type": "string"}, "temperature": {"type": ["number", "null"], "minimum": 0}}, "additionalProperties": true},
+    "max_steps": {"type": "integer", "minimum": 1, "maximum": 30},
+    "max_execution_seconds": {"type": "integer", "minimum": 1, "maximum": 60},
+    "sly_data_schema": {"type": "object", "properties": {"type": {"const": "object"}, "properties": {"type": "object"}}, "additionalProperties": true},
+    "tools": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/agent"}}
+  },
+  "$defs": {
+    "schema": {"type": "object", "required": ["type", "properties"], "properties": {"type": {"const": "object"}, "properties": {"type": "object", "additionalProperties": true}, "required": {"type": "array", "items": {"type": "string"}}}, "additionalProperties": true},
+    "agent": {"type": "object", "required": ["name", "function"], "properties": {"name": {"type": "string", "pattern": "^[A-Za-z0-9_-]+$"}, "function": {"type": "object", "required": ["description", "parameters"], "properties": {"description": {"type": "string"}, "parameters": {"$ref": "#/$defs/schema"}}, "additionalProperties": true}, "instructions": {"type": "string"}, "tools": {"type": "array", "items": {"oneOf": [{"type": "string"}, {"type": "object", "required": ["url"], "properties": {"url": {"type": "string"}, "tools": {"type": "array", "items": {"type": "string"}}}, "additionalProperties": true}]}}, "allow": {"type": "object"}, "display_as": {"type": "string"}}, "additionalProperties": true}
+  },
+  "additionalProperties": true
+}

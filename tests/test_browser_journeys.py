@@ -134,12 +134,16 @@ def _install_actual_app(page, locale: str, client: TestClient, origin: str, scen
 
 def _configure_custom_router(page) -> None:
     page.locator("#assistant-open").click()
+    assert page.locator("#inference-status").is_hidden()
+    assert page.locator("#assistant-dialog [data-close-dialog=assistant-dialog]").count() == 1
     page.locator("#inference-provider").select_option("custom")
     page.locator("#inference-endpoint").fill("https://model.example/v1")
     page.locator("#inference-model").fill("browser-test-model")
     page.locator("#inference-key").fill("browser-test-secret")
     page.locator("#save-inference").click()
-    page.locator("#assistant-dialog [data-close-dialog=assistant-dialog]").first.click()
+    assert page.locator("#inference-status").is_visible()
+    assert "Router saved" in page.locator("#inference-status").inner_text()
+    page.locator("#assistant-dialog [data-close-dialog=assistant-dialog]").click()
 
 
 def _complete_guided_pathway(page) -> None:
