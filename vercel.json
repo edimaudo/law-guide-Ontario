@@ -1,18 +1,26 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "fastapi",
-  "functions": {
-    "main.py": {
-      "maxDuration": 300,
-      "includeFiles": "app/**"
-    }
-  },
-  "regions": [
-    "yul1"
-  ],
-  "crons": [
+  "framework": null,
+  "builds": [
     {
-      "path": "/internal/tasks/retention",
-      "schedule": "0 5 * * *"
+      "src": "law_guide/main.py",
+      "use": "@vercel/python",
+      "config": {
+        "runtime": "python3.12",
+        "includeFiles": [
+          "law_guide/templates/**",
+          "law_guide/static/**",
+          "law_guide/data/**",
+          "law_guide/security/**",
+          "law_guide/services/**"
+        ]
+      }
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "/law_guide/main.py"
     }
   ]
+}
