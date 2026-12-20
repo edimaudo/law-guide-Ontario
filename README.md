@@ -1,14 +1,9 @@
 # Law Guide Ontario
 
-Bilingual, source-backed Ontario legal information and guided pathways. The resident-facing interface pairs a single search entry point with five consistent topic choices, a private case workspace and a read-only directory of community legal clinics. The visual system follows Apple Human Interface Guidelines principles: platform system typography, semantic colour tokens, restrained materials, consistent controls and progressive disclosure. Steps to Justice is a UI/UX and information-architecture reference only. It is not used as a legal source, citation, pathway reference or substantive content source. Legal references link to applicable official Ontario or federal legislation, courts, tribunals and government agencies. The legal-source catalogue and pathway mappings do not use Steps to Justice.
 
 ## Product scope
 
-Law Guide Ontario is the only application and agent-network publisher in this project. It does not connect to a clinic's systems, send intake information to a clinic, submit referrals, or require an external clinic service to run.
 
-The clinic directory is a read-only information resource hosted inside the main application. It contains 82 organization records from the CLEO March 2026 source snapshot. Residents can search by a three-character postal prefix or by city, region or clinic name. Search sends only the selected search value, legal topic and interface language to Law Guide Ontario's own API. It does not send names, contact information, case narratives or private intake fields. A directory match does not establish a clinic's catchment, eligibility rules or current intake status. Residents must contact an organization using its published contact details to confirm those matters.
-
-The legal pathways cover 17 issue types across housing, employment, family, income assistance and consumer issues. The application provides general information, not legal advice, and does not claim to cover every Ontario legal issue.
 
 ## Agentic Web architecture
 
