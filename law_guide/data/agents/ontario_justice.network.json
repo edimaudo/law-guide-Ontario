@@ -152,10 +152,10 @@
           ]
         }
       },
-      "instructions": "Use search_legal_qa to retrieve source-backed material, then use match_guided_pathway when the issue maps to a supported pathway. You MUST NOT rely on memory for current Ontario law. Return only facts supported by tool results. Preserve exact source titles and URLs. Clearly say when local material does not cover an issue. Do not treat the user's private intake details as available. Do not call external networks.",
+      "instructions": "Use website_search_legal_qa to retrieve source-backed material, then use website_match_guided_pathway when the issue maps to a supported pathway. You MUST NOT rely on memory for current Ontario law. Return only facts supported by tool results. Preserve exact source titles and URLs. Clearly say when local material does not cover an issue. Do not treat the user's private intake details as available. Do not call external networks.",
       "tools": [
         "search_legal_qa",
-        "match_guided_pathway"
+        "website_match_guided_pathway"
       ],
       "allow": {
         "to_downstream": {
@@ -210,11 +210,11 @@
           ]
         }
       },
-      "instructions": "Use update_intake_checklist only with non-identifying task text. Use calculate_legal_deadline only for supported calculator types. You may offer prepare_printable_packet only when a user asks to create a printable packet; it is a user-confirmed local print/save action and is not submitted to an outside organization. Never include private intake fields in action arguments. Never claim the packet was sent anywhere.",
+      "instructions": "Use website_update_intake_checklist only with non-identifying task text. Use website_calculate_legal_deadline only for supported calculator types.You may offer website_prepare_printable_packet only when a user asks to create a printable packet; it is a user-confirmed local print/save action and is not submitted to an outside organization. Never include private intake fields in action arguments. Never claim the packet was sent anywhere.",
       "tools": [
-        "calculate_legal_deadline",
-        "update_intake_checklist",
-        "prepare_printable_packet"
+        "website_calculate_legal_deadline",
+        "website_update_intake_checklist",
+        "website_prepare_printable_packet"
       ],
       "allow": {
         "to_downstream": {
