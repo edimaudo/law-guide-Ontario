@@ -195,7 +195,28 @@
     return errors;
   }
 
-  function isSiteAction(name) { return Boolean(siteActionDefinitions[name]); }
+  function registeredSiteActionName(name) {
+    if (typeof name !== 'string') {
+        return null;
+    }
+
+    const candidate = name.startsWith('website_')
+        ? name.slice('website_'.length)
+        : name;
+
+    return Object.prototype.hasOwnProperty.call(
+        siteActionDefinitions,
+        candidate
+    )
+        ? candidate
+        : null;
+}
+
+function isSiteAction(name) {
+    return registeredSiteActionName(name) !== null;
+}
+
+  
 
   function addCalendarDays(isoDate, days) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) throw new Error('Enter a valid date.');
