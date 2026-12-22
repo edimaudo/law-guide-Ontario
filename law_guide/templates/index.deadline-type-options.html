@@ -1,0 +1,13 @@
+<select id="deadline-type">
+                  <option value="n12_notice_date_check">{{ "Vérification préliminaire des dates d’un avis N12" if locale == "fr-CA" else "N12 notice date check" }}</option>
+                  <option value="t5_bad_faith">{{ "Demande T5 — avis de résiliation de mauvaise foi" if locale == "fr-CA" else "Form T5 — bad-faith termination notice" }}</option>
+                  <option value="esa_claim">{{ "Réclamation selon les normes d’emploi (2 ans)" if locale == "fr-CA" else "Employment Standards Act claim (2 years)" }}</option>
+                  <option value="hrto_application">{{ "Demande au Tribunal des droits de la personne (1 an)" if locale == "fr-CA" else "Human Rights Tribunal application (1 year)" }}</option>
+                  <option value="family_answer">{{ "Réponse à une demande en droit de la famille (30 ou 60 jours)" if locale == "fr-CA" else "Family Court Answer (30 or 60 days)" }}</option>
+                  <option value="benefits_internal_review">{{ "Révision interne OW/POSPH (30 jours)" if locale == "fr-CA" else "OW/ODSP internal review (30 days)" }}</option>
+                  <option value="benefits_appeal_after_decision">{{ "Appel après la décision de révision (30 jours)" if locale == "fr-CA" else "Appeal after internal review decision (30 days)" }}</option>
+                  <option value="benefits_appeal_no_decision">{{ "Appel si aucune décision de révision (estimation)" if locale == "fr-CA" else "Appeal if no review decision (estimate)" }}</option>
+                  <option value="small_claims_defence">{{ "Défense à la Cour des petites créances (20 jours)" if locale == "fr-CA" else "Small Claims Court Defence (20 days)" }}</option>
+                  <option value="small_claims_defendant_claim_issue">{{ "Délivrance d’une demande du défendeur (20 jours)" if locale == "fr-CA" else "Issue a Small Claims Defendant’s Claim (20 days)" }}</option>
+                  <option value="small_claims_defendant_claim_service">{{ "Signification d’une demande du défendeur (6 mois)" if locale == "fr-CA" else "Serve a Small Claims Defendant’s Claim (6 months)" }}</option>
+                </select>

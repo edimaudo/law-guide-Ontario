@@ -1,0 +1,39 @@
+{
+  "small_claims_defence": {
+    "input_date": "2026-12-01",
+    "expected_date": "2026-12-21"
+  },
+  "t5_reasons_1_to_3": {
+    "move_out_date": "2026-12-22",
+    "expected_date": "2027-12-22"
+  },
+  "t5_reason_4": {
+    "move_out_date": "2026-01-15",
+    "repairs_completed": "2027-12-01",
+    "expected_date": "2028-06-01"
+  },
+  "hrto": {
+    "last_incident_date": "2026-03-15",
+    "expected_date": "2027-03-15"
+  },
+  "family_answer_canada_or_us": {
+    "service_date": "2026-12-01",
+    "expected_date": "2026-12-31"
+  },
+  "family_answer_outside_canada_us": {
+    "service_date": "2026-12-01",
+    "expected_date": "2027-01-30"
+  },
+  "defendant_claim_issue": {
+    "defence_filed": "2026-12-01",
+    "expected_date": "2026-12-21"
+  },
+  "defendant_claim_service": {
+    "claim_issued": "2026-08-31",
+    "expected_date": "2027-02-28"
+  },
+  "benefits_appeal_no_decision": {
+    "request_sent": "2026-12-01",
+    "expected_date": "2027-01-30"
+  }
+}

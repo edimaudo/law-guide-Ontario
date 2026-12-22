@@ -1,0 +1,18 @@
+<div id="deadline-t5-fields" class="form-field" hidden>
+                  <label for="deadline-t5-reason">{{ "Motif indiqué sur le formulaire T5" if locale == "fr-CA" else "Reason selected on Form T5" }}</label>
+                  <select id="deadline-t5-reason">
+                    <option value="reasons_1_to_3">{{ "Motifs 1 à 3 — déménagement après un avis" if locale == "fr-CA" else "Reasons 1 to 3 — moved out after a notice" }}</option>
+                    <option value="reason_4_repair_return">{{ "Motif 4 — retour après des réparations ou rénovations" if locale == "fr-CA" else "Reason 4 — return after repairs or renovations" }}</option>
+                  </select>
+                  <div id="deadline-t5-repair-date-wrap" hidden>
+                    <label for="deadline-t5-repair-date">{{ "Date de fin des réparations ou rénovations" if locale == "fr-CA" else "Date the repairs or renovations were completed" }}</label>
+                    <input id="deadline-t5-repair-date" type="date">
+                  </div>
+                </div>
+                <div id="deadline-family-service-location-wrap" class="form-field" hidden>
+                  <label for="deadline-family-service-location">{{ "Où la demande a-t-elle été signifiée?" if locale == "fr-CA" else "Where was the Family Court Application served?" }}</label>
+                  <select id="deadline-family-service-location">
+                    <option value="canada_or_us">{{ "Au Canada ou aux États-Unis" if locale == "fr-CA" else "In Canada or the United States" }}</option>
+                    <option value="outside_canada_us">{{ "À l’extérieur du Canada et des États-Unis" if locale == "fr-CA" else "Outside Canada and the United States" }}</option>
+                  </select>
+                </div>
