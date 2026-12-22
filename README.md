@@ -1,113 +1,135 @@
 # Law Guide Ontario
 
-Bilingual, source-backed Ontario legal information and guided pathways. The resident-facing interface pairs a single search entry point with five consistent legal-topic choices, followed by a separate free-legal-help section for the read-only community legal clinic directory. It also includes a private case workspace. The visual system follows Apple Human Interface Guidelines principles: platform system typography, semantic colour tokens, restrained materials, consistent controls and progressive disclosure. Steps to Justice is a UI/UX and information-architecture reference only. It is not used as a legal source, citation, pathway reference or substantive content source. Legal references link to applicable official Ontario or federal legislation, courts, tribunals and government agencies. The legal-source catalogue and pathway mappings do not use Steps to Justice.
+Law Guide Ontario is a bilingual (English and French) legal-information application for people dealing with selected legal problems in Ontario. It helps visitors find plain-language information, follow issue-specific steps, identify official sources, locate community legal clinics and prepare an information summary.
 
-## Product scope
+The application provides general information, not legal advice. Its guides cover selected issues and are not a complete statement of Ontario or Canadian law.
 
-Law Guide Ontario is the only application and agent-network publisher in this project. It does not connect to a clinic's systems, send intake information to a clinic, submit referrals, or require an external clinic service to run.
+## Key features
 
-The clinic directory is a read-only information resource hosted inside the main application. It contains 82 organization records from the CLEO March 2026 source snapshot. Residents can search by a three-character postal prefix or by city, region or clinic name. Search sends only the selected search value, legal topic and interface language to Law Guide Ontario's own API. It does not send names, contact information, case narratives or private intake fields. A directory match does not establish a clinic's catchment, eligibility rules or current intake status. Residents must contact an organization using its published contact details to confirm those matters.
+- **Legal search:** Plain-language search with issue triage and links to official legislation, court, tribunal and government sources.
+- **Guided pathways:** 17 supported issue types across housing, employment, family, income assistance and consumer matters. Each pathway provides relevant information, next steps, document guidance and source links.
+- **Optional AI assistant:** A browser-based assistant that can use a visitor-configured OpenAI-compatible provider. Supported profiles include OpenAI, OpenRouter, Otari, Ollama and custom endpoints. The deterministic search and pathway features work without AI configuration.
+- **Free legal-help directory:** A read-only directory of 82 organization records from the CLEO March 2026 source snapshot. Search by the first three characters of a postal code or by city, region or clinic name. Results do not confirm catchment, eligibility or current intake.
+- **Case workspace:** A local checklist, private intake form and encrypted browser-local case vault. Cases can be saved, restored, deleted, and exported or imported as encrypted backups.
+- **Information packets:** Create a PDF from non-private pathway information. An optional private-detail print view is generated in the browser; private intake details are not sent to the application server for that view.
+- **Reading preferences:** English/French interface, text sizing, light/dark appearance, high contrast, increased spacing, underlined links and reduced motion.
 
-The legal pathways cover 17 issue types across housing, employment, family, income assistance and consumer issues. The application provides general information, not legal advice, and does not claim to cover every Ontario legal issue.
-A bilingual legal-information notice appears in the main page content. It explains that the material is general information, not legal advice, and that the guides cover selected issues rather than every rule or exception.
+The legal pathways use official Ontario and Canadian government, court and tribunal sources. Steps to Justice informed interface design only; it is not used as a legal source.
 
-Packet creation has two distinct privacy modes. The default downloadable PDF sends only its non-private packet fields to Law Guide Ontario for generation. The optional private-detail print view is generated entirely in the browser and does not submit those details to the application server. The confirmation dialog changes its disclosure and output instructions to match the selected mode.
+## Architecture
 
-## Agentic Web architecture
+Law Guide Ontario is a single FastAPI application. It uses Jinja2 templates, CSS and browser-native JavaScript. It has no React, Node.js or separate frontend build.
 
-The model agent graph runs in the browser. FastAPI serves the application, public JSON artifacts and deterministic first-party capabilities.
+| Layer | Implementation |
+|---|---|
+| Web application | FastAPI, Pydantic request models and Uvicorn |
+| Pages and presentation | Jinja2, CSS and vanilla JavaScript |
+| Legal content | JSON source catalogues, topic resources and guided-pathway mappings |
+| Clinic directory | JSON data bundled with the application; read-only first-party API |
+| AI orchestration | Browser runtime that validates and executes the published agent network; inference requests go directly to the visitor's selected provider |
+| Case privacy | Browser-local storage with PBKDF2-SHA-256 key derivation and AES-256-GCM encryption |
+| Deployment | Vercel configuration in `vercel.json` |
 
-| Artifact | Location | Purpose |
-|---|---|---|
-| Agent manifest | `/agent-manifest.json` | Publishes the `ontario_justice` network, front agent, visitor-selected router mode and peer policy |
-| Agent network | `/agents/ontario_justice.network.json` | Resolved JSON graph with triage, legal research and intake/packet agents |
-| Network links | `/links.json` | Publishes the current network-link map; no external peer is configured by default |
-| Browser runtime | `/static/js/agent-runtime.js` | Validates the network, delegates between internal agents, streams inference and dispatches actions |
-| Application interface | `/` | Lets residents search, open guided pathways, use the assistant and run confirmed website actions |
-| First-party capabilities | `/api/*` | Legal search, pathway retrieval, date calculations, directory search and packet generation |
+### Main interfaces
 
-The manifest declares the six first-party capabilities in `actions.agentTools`. Agents reference those capabilities through the published `website_*` tool names; the browser runtime maps those public names to the application’s registered handlers. The `triage_front_man` delegates grounded research to `ontario_law_researcher` and local planning to `intake_packet_builder`. The clinic directory is exposed as `website_search_clinic_directory`; it is a read-only site action, not a separate agent or peer. Checklist updates are local to the page. Standard PDF packets are generated by the Law Guide Ontario server from non-private pathway, checklist and source data after confirmation. When a resident explicitly chooses to include private intake details, the printable view is generated in the browser; those private details are not sent to the server.
+- `GET /` — application interface
+- `GET /agent-manifest.json` — public agent manifest
+- `GET /links.json` — published network links
+- `GET /agents/ontario_justice.network.json` — resolved agent network
+- `POST /api/search` — source-backed legal search
+- `POST /api/pathway` — retrieve a supported guided pathway
+- `POST /api/date-check` — preliminary N12 date calculation
+- `POST /api/clinic-directory/lookup` and `POST /api/clinic-directory/search` — read-only directory search
+- `POST /api/packet.pdf` — generate a PDF from non-private packet content
+- `GET /api/health` — service and coverage status
+- `GET /accessibility` — accessibility target metadata
 
-The published network is declarative JSON and can be discovered by compatible agentic websites. The browser runtime supports optional peer composition, but this deployment publishes no external peer links and permits no peer origins by default. No second application or external clinic connection is needed.
+The browser runtime handles agent routing, model-provider requests, network validation and action authorization. FastAPI provides the application, public agent artifacts and deterministic first-party capabilities. No external agent peer, MCP endpoint or clinic system is connected by default.
 
-## Inference and privacy
+## Setup
 
-The AI assistant is optional. A visitor can configure a compatible inference endpoint, model and API key in Assistant settings. The key is stored in the current site's browser storage and sent only to the selected model endpoint. Supported profiles include OpenAI, OpenRouter, Otari, Ollama and a custom OpenAI-compatible endpoint. A live endpoint and provider-specific CORS/tool-call compatibility are separate from the regular legal search and guided pathways, which remain available without a configured model.
+Requirements: Python 3.11 or later.
 
-Private intake values remain in the form until cleared or the page is left. Persistent case records are stored in an encrypted browser-local vault using PBKDF2-derived AES-GCM keys; the passphrase is never stored or sent to the server. The published agent network denies private-context flow in all directions by default. The model does not receive the structured private intake fields. Directory searches use only their separately reviewed three-field search payload. The PII scanner catches common identifiers but is not a complete detector.
-
-Runtime diagnostics remain available in the page for application-level operation but are hidden from the default resident-facing experience. There are no clinic peer settings, clinic MCP credentials or referral controls in the application. The interface uses a first-party system-font stack and does not load third-party font assets.
-
-## Project structure
-
-```text
-law-guide-ontario/
-  law_guide/
-    main.py
-    data/
-      agents/                 Published main agent network
-      ontario_clinics.json    Read-only directory records
-      source_review/          Review candidates from the weekly source monitor
-    security/                 Request and personal-information screening
-    services/                 Legal search, directory, pathways and packet logic
-    templates/                Jinja2 pages
-    static/css/               Responsive styles and accessibility preferences
-    static/js/                Browser runtime and application behaviour
-  agentic_pii_guard/          Standalone Python PII scanner and network-policy linter
-  scripts/                    Single-app launcher and directory-source updater
-  tests/                      Service, network, API, accessibility and browser journeys
-  docs/                       Conformance, legal coverage, privacy and release notes
-  .github/workflows/          Weekly directory source review workflow
-  vercel.json                 Vercel Python deployment configuration
-  requirements.txt
-  requirements-dev.txt
-  pyproject.toml
-```
-
-## Run locally
-
-Python 3.11 or later is required.
-
-```sh
+```bash
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-dev.txt
+```
+
+On Windows PowerShell, activate the environment with:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+No server-side API key or external service credential is required to run the core application. The `.env.example` file documents the optional `HOST` and `PORT` overrides.
+
+## Run locally
+
+```bash
 python scripts/run_local.py
 ```
 
-On Windows PowerShell, activate with `.venv\\Scripts\\Activate.ps1`. The application runs at `http://127.0.0.1:8000`. There is one FastAPI service; the directory is bundled with it.
+Open `http://127.0.0.1:8000`.
 
-For Vercel, deploy from the project root with the included `vercel.json`. The main application and its bundled data, templates and static assets are included in the Python function build. No clinic URL, clinic CORS allowlist or referral credential is required.
-
-## Directory maintenance
-
-The updater checks the official CLEO PDF (`https://www.cleo.on.ca/wp-content/uploads/ontario.pdf`) weekly. If the PDF hash is unchanged, it exits without creating a candidate. If the source changes, it stores the PDF, extracted text and a manifest under `law_guide/data/source_review/`; the scheduled GitHub workflow opens a review pull request. It never overwrites `law_guide/data/ontario_clinics.json` automatically. A maintainer reviews clinic names, office addresses, phone numbers, websites, satellite locations and service notes before updating the live records and source hash.
-
-Run the check manually with `python scripts/update_clinic_directory.py`. The live dataset currently contains 82 organization records from the March 2026 CLEO directory. Satellite-area notes are not verified catchment boundaries or independently confirmed clinic offices. The official [Legal Aid Ontario clinic locator](https://www.legalaid.on.ca/legal-clinics/) remains the authoritative route for address-based catchment checks.
+To change the bind address or port, set `HOST` or `PORT` before starting the app. For Vercel, deploy from the project root using the included `vercel.json` configuration.
 
 ## Run tests
 
-```sh
+Install the browser used by the end-to-end tests:
+
+```bash
+python -m playwright install chromium
+```
+
+Run the complete suite:
+
+```bash
 python -m pytest -q
 ```
 
-The suite covers source-backed issue routing, date calculations, public agent artifacts, graph validation, browser BYOK routing, private-context isolation, internal agent delegation, local directory search, confirmed website actions, the system visual language and responsive/accessibility journeys. Browser journeys execute the actual Jinja-rendered page, CSS, JavaScript runtime and application routes. A controlled OpenAI-compatible model fixture is used for protocol journeys; it does not represent a live provider account.
+Run service, API, security and non-browser tests only:
+
+```bash
+python -m pytest -q -m "not browser"
+```
+
+Run browser journeys only:
+
+```bash
+python -m pytest -q -m browser
+```
+
+Browser journeys exercise the rendered page, JavaScript runtime and FastAPI routes. Model-provider protocol tests use a controlled test endpoint; they do not verify a visitor's live provider account or credentials.
 
 ## Accessibility
 
-The interface is built toward WCAG 2.2 AA: semantic landmarks, skip navigation, labelled inputs, keyboard-operable dialogs, restored focus, visible focus styles, live status messages, responsive reflow, reduced motion, high contrast, link preferences, light/dark themes and text sizing at 75%, 100% and 150%. Formal WCAG conformance has not been certified; manual assistive-technology review remains necessary.
+The interface targets WCAG 2.2 AA. It includes semantic page landmarks, skip navigation, labelled controls, keyboard-operable dialogs, focus management, visible focus indicators, live status messages, responsive layouts, text scaling, contrast and reading preferences, and reduced-motion support.
+
+Automated accessibility and browser regression tests are included. They do not establish formal WCAG conformance. Manual keyboard and assistive-technology review is still required.
+
+## Privacy and security
+
+- The application does not require user accounts or a server-side database for its current features.
+- Structured private intake fields remain in the browser and are not added to model messages or clinic-directory requests.
+- The case vault is stored in the browser and encrypted with a passphrase-derived key. Cases are available only in the browser profile where they are saved; account-based or cloud sync is not provided. The passphrase is not stored or sent to the server. Keep encrypted backups and the passphrase secure; losing the passphrase means the backup cannot be decrypted.
+- Assistant provider profiles and API keys are stored in origin-scoped browser storage and sent only to the provider selected by the visitor. This storage is accessible to JavaScript running on the same site and is not a secure enclave.
+- Legal search text is screened for common personal-information patterns before it is sent to the Law Guide Ontario API. This scanner is limited and cannot detect every identifier or sensitive detail. Avoid entering identifying information in searches or AI conversations.
+- Directory searches send the selected three-character postal prefix or city/region/clinic query, legal topic and interface language to this application's API. They do not contact a clinic.
+- The standard PDF endpoint receives non-private packet fields only. When private details are selected, the browser generates the print view without submitting those details to the server.
+- Security headers, a restrictive Content Security Policy, strict request models and bounded agent execution are enabled.
+
+Provider-side retention and hosting or reverse-proxy logs are outside the application's control. Review the selected provider's privacy terms before configuring the assistant.
+
+## Directory maintenance
+
+The directory is bundled with the application and is not a live clinic feed. A weekly GitHub Actions workflow checks the official CLEO directory PDF. When the source changes, it creates a review pull request with the new source files; it does not replace the live records. A maintainer must review and update the normalized directory data. Use the official [Legal Aid Ontario clinic locator](https://www.legalaid.on.ca/legal-clinics/) to confirm catchment and current service information.
 
 ## Standalone privacy utility
 
-The `agentic_pii_guard` Python package includes a limited Canadian PII pattern scanner and a network-policy linter:
+The `agentic_pii_guard` package provides a limited Canadian personal-information pattern scanner and an agent-network policy linter:
 
-```sh
+```bash
 python -m agentic_pii_guard.cli scan "Email me at person@example.ca"
 python -m agentic_pii_guard.cli check path/to/agent.network.json
 ```
-
-This utility supplements, but does not replace, the browser runtime's own validation, private-context policy or action authorization.
-
-## Legal information notice
-
-This service provides general legal information, not legal advice. The pathways cover only the specific issues listed above. Rules, source pages, directory details and clinic intake availability can change. Consult current official sources and a qualified legal professional for advice about an individual situation.
