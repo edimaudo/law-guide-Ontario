@@ -85,22 +85,22 @@ def _install_actual_app(page, locale: str, client: TestClient, origin: str, scen
           }} else if (scenario === 'internal') {{
             const answers = [
               toolCall('ontario_law_researcher', {{question:'My landlord gave me an N12 notice. What should I check?',locale:'en-CA'}}, 'root-research-call'),
-              toolCall('search_legal_qa', {{question:'What information does Ontario provide about an N12 notice?',locale:'en-CA'}}, 'research-search-call'),
+              toolCall('website_search_legal_qa', {{question:'What information does Ontario provide about an N12 notice?',locale:'en-CA'}}, 'research-search-call'),
               {{choices:[{{delta:{{content:'The source search returned Ontario N12 notice information and official references.'}}}}]}},
               toolCall('intake_packet_builder', {{pathway_title:'N12 notice review',required_docs:['Copy of the N12 notice'],next_steps:['Check the reason and dates on the notice'],locale:'en-CA'}}, 'root-packet-call'),
-              toolCall('update_intake_checklist', {{pathway_title:'N12 notice review',required_docs:['Copy of the N12 notice'],next_steps:['Check the reason and dates on the notice'],locale:'en-CA'}}, 'packet-write-call'),
+              toolCall('website_update_intake_checklist', {{pathway_title:'N12 notice review',required_docs:['Copy of the N12 notice'],next_steps:['Check the reason and dates on the notice'],locale:'en-CA'}}, 'packet-write-call'),
               {{choices:[{{delta:{{content:'I updated your action checklist using the local workspace.'}}}}]}},
               {{choices:[{{delta:{{content:'I found Ontario source material and updated your local N12 action checklist. Review the source links and confirm the rules for your situation.'}}}}]}}
             ];
             answer = answers[callNumber] || {{choices:[{{delta:{{content:'No further action is available.'}}}}]}};
           }} else if (scenario === 'directory') {{
             answer = callNumber === 0
-              ? toolCall('search_clinic_directory', {{postal_prefix:'M3J',legal_topic:'housing',locale:'en-CA'}}, 'root-directory-call')
+              ? toolCall('website_search_clinic_directory', {{postal_prefix:'M3J',legal_topic:'housing',locale:'en-CA'}}, 'root-directory-call')
               : {{choices:[{{delta:{{content:'The local directory returned office listings. This does not confirm catchment, eligibility or current intake; contact an organization directly to confirm.'}}}}]}};
           }} else if (scenario === 'packet') {{
             const answers = [
               toolCall('intake_packet_builder', {{pathway_title:'N12 notice review',required_docs:['Copy of the N12 notice'],next_steps:['Check the reason and dates on the notice'],locale:'en-CA'}}, 'root-packet-call'),
-              toolCall('prepare_printable_packet', {{pathway_title:'N12 notice review',summary:'General information summary for an N12 notice review. No personal information is included.',locale:'en-CA'}}, 'packet-export-call'),
+              toolCall('website_prepare_printable_packet', {{pathway_title:'N12 notice review',summary:'General information summary for an N12 notice review. No personal information is included.',locale:'en-CA'}}, 'packet-export-call'),
               {{choices:[{{delta:{{content:'I prepared the printable information packet locally.'}}}}]}},
               {{choices:[{{delta:{{content:'Your printable N12 information packet is ready. It was not sent outside this website.'}}}}]}}
             ];
@@ -239,8 +239,17 @@ def test_byok_internal_agent_delegation_and_directory_action_use_first_party_api
         assert "write" in page.locator("#action-confirm-description").inner_text().lower()
         page.locator("#action-confirm-approve").click()
         page.wait_for_function("() => document.querySelector('#assistant-answer').textContent.includes('updated your local N12 action checklist')")
-        assert len(page.evaluate("window.__modelRequests")) >= 6
-        assert all(item["authorization"] == "Bearer browser-test-secret" for item in page.evaluate("window.__modelRequests"))
+        model_requests = page.evaluate("window.__modelRequests")
+        assert len(model_requests) >= 6
+        assert all(item["authorization"] == "Bearer browser-test-secret" for item in model_requests)
+        offered_tools = {
+            tool.get("function", {}).get("name")
+            for request in model_requests
+            for tool in (request.get("body") or {}).get("tools", [])
+        }
+        assert {"website_search_legal_qa", "website_update_intake_checklist"}.issubset(offered_tools)
+        assert "search_legal_qa" not in offered_tools
+        assert "update_intake_checklist" not in offered_tools
         request_bodies = json.dumps([item["body"] for item in page.evaluate("window.__modelRequests")])
         assert "Private Packet Person" not in request_bodies
         assert "Private Packet Person" not in json.dumps(page.evaluate("window.__apiRequests"))
@@ -257,6 +266,12 @@ def test_byok_internal_agent_delegation_and_directory_action_use_first_party_api
         directory_page.wait_for_function("() => document.querySelector('#assistant-answer').textContent.includes('local directory returned')")
         directory_request = next(item for item in directory_page.evaluate("window.__apiRequests") if item["url"] == "/api/clinic-directory/lookup")
         assert set(directory_request["body"]) == {"postal_prefix", "legal_topic", "locale"}
+        directory_tools = {
+            tool.get("function", {}).get("name")
+            for request in directory_page.evaluate("window.__modelRequests")
+            for tool in (request.get("body") or {}).get("tools", [])
+        }
+        assert "website_search_clinic_directory" in directory_tools
         assert directory_page.evaluate("window.__externalRequests") == []
         assert not errors, errors
         browser.close()
@@ -281,6 +296,12 @@ def test_packet_action_requires_confirmation_and_remains_local(live_services):
         page.locator("#assistant-form button[type=submit]").click()
         page.locator("#action-confirm-dialog").wait_for(state="visible")
         assert "irreversible" in page.locator("#action-confirm-description").inner_text()
+        packet_tools = {
+            tool.get("function", {}).get("name")
+            for request in page.evaluate("window.__modelRequests")
+            for tool in (request.get("body") or {}).get("tools", [])
+        }
+        assert "website_prepare_printable_packet" in packet_tools
         with page.expect_popup() as popup:
             page.locator("#action-confirm-approve").click()
         print_page = popup.value

@@ -196,27 +196,12 @@
   }
 
   function registeredSiteActionName(name) {
-    if (typeof name !== 'string') {
-        return null;
-    }
+    if (typeof name !== 'string') return null;
+    const candidate = name.startsWith('website_') ? name.slice('website_'.length) : name;
+    return Object.prototype.hasOwnProperty.call(siteActionDefinitions, candidate) ? candidate : null;
+  }
 
-    const candidate = name.startsWith('website_')
-        ? name.slice('website_'.length)
-        : name;
-
-    return Object.prototype.hasOwnProperty.call(
-        siteActionDefinitions,
-        candidate
-    )
-        ? candidate
-        : null;
-}
-
-function isSiteAction(name) {
-    return registeredSiteActionName(name) !== null;
-}
-
-  
+  function isSiteAction(name) { return registeredSiteActionName(name) !== null; }
 
   function addCalendarDays(isoDate, days) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) throw new Error('Enter a valid date.');
@@ -677,10 +662,18 @@ function isSiteAction(name) {
       const dispatch = new Map();
       for (const reference of agent.tools || []) {
         if (typeof reference === 'string') {
-          if (siteActionDefinitions[reference]) {
-            const action = siteActionDefinitions[reference];
+          const registeredActionName = registeredSiteActionName(reference);
+          if (registeredActionName) {
+            const action = siteActionDefinitions[registeredActionName];
+            // Keep the published website_* name visible to the model, but dispatch
+            // through the registered first-party action key used by this application.
             definitions.push(buildFunctionSchema(reference, action.description, action.inputSchema));
-            dispatch.set(reference, { type: 'site_action', name: reference, schema: action.inputSchema, effect: action.effect });
+            dispatch.set(reference, {
+              type: 'site_action',
+              name: registeredActionName,
+              schema: action.inputSchema,
+              effect: action.effect
+            });
             continue;
           }
           const child = context.network.tools.find((item) => item.name === reference);

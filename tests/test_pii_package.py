@@ -28,3 +28,16 @@ def test_network_linter_rejects_missing_privacy_and_action_schema(tmp_path: Path
     errors = check_network(path)
     assert any("sly_data" in error for error in errors)
     assert any("object input schema" in error for error in errors)
+
+
+def test_network_linter_accepts_agentic_web_directional_sly_data_allow_lists(tmp_path: Path):
+    path = tmp_path / "ontario_justice.network.json"
+    directions = ("to_downstream", "from_downstream", "to_upstream", "to_tracing")
+    path.write_text(json.dumps({
+        "tools": [{
+            "name": "triage_front_man",
+            "allow": {direction: {"sly_data": []} for direction in directions},
+        }]
+    }), encoding="utf-8")
+    assert check_network(path) == []
+

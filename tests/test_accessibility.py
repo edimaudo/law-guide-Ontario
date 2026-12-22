@@ -300,7 +300,7 @@ def test_packet_disclosure_matches_server_and_browser_output_paths():
     assert 'id="packet-output-hint"' in HTML
     assert "packetConfirmLocalIntro" in JS and "packetConfirmIntro" in JS
     assert "packetPrintHint" in JS and "packetDownloadHint" in JS
-    assert "These fields are sent to Law Guide Ontario for PDF creation." in JS
+    assert "Those fields are sent to Law Guide Ontario for PDF creation." in JS
     assert "not sent to the server, a clinic or an AI provider" in JS
     assert "ne sont transmis ni au serveur, ni à une clinique, ni à un fournisseur d’IA" in JS
 

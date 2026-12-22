@@ -207,11 +207,9 @@ async def agent_manifest():
                 "search_clinic_directory",
                 "calculate_legal_deadline",
                 "update_intake_checklist",
-                "prepare_printable_packet"
-            ]
-},
-       # "peer_policy": {"allow_origins": []},
-       # "capabilities": {"site_actions": ["search_legal_qa", "match_guided_pathway", "search_clinic_directory", "calculate_legal_deadline", "update_intake_checklist", "prepare_printable_packet"]},
+                "prepare_printable_packet",
+            ],
+        },
     }
     return JSONResponse(manifest, headers={"Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=300"})
 

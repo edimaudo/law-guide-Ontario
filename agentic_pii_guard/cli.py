@@ -33,6 +33,10 @@ def check_network(path: Path) -> list[str]:
     if not privacy_blocks:
         errors.append(f"{path}: missing explicit sly_data privacy policy")
     for block in privacy_blocks:
+        # Support both the standalone utility's {"sly_data": {"allow": [...]}}
+        # form and the Agentic Web network's allow.<direction>.sly_data arrays.
+        if isinstance(block, list):
+            continue
         if not isinstance(block, dict) or not isinstance(block.get("allow"), list):
             errors.append(f"{path}: sly_data must declare an explicit allow list")
     for obj in objects:

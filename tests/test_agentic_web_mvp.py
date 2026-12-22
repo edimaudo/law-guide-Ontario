@@ -23,7 +23,17 @@ def test_main_site_publishes_one_network_and_no_default_external_peers():
     assert manifest["networks"][0]["hocon"] == "/agents/ontario_justice.network.json"
     assert manifest["peer_policy"]["allow_origins"] == []
     assert manifest["llm_router"]["mode"] == "visitor-byok"
-    assert "search_clinic_directory" in manifest["capabilities"]["site_actions"]
+    expected_site_actions = {
+        "search_legal_qa",
+        "match_guided_pathway",
+        "search_clinic_directory",
+        "calculate_legal_deadline",
+        "update_intake_checklist",
+        "prepare_printable_packet",
+    }
+    assert manifest["actions"]["version"] == 1
+    assert set(manifest["actions"]["agentTools"]) == expected_site_actions
+    assert "capabilities" not in manifest
 
     links_response = client.get("/links.json")
     assert links_response.status_code == 200
@@ -36,7 +46,16 @@ def test_main_site_publishes_one_network_and_no_default_external_peers():
     network = network_response.json()
     agents = {agent["name"]: agent for agent in network["tools"]}
     assert set(agents) == {"triage_front_man", "ontario_law_researcher", "intake_packet_builder"}
-    assert "search_clinic_directory" in agents["triage_front_man"]["tools"]
+    assert "website_search_clinic_directory" in agents["triage_front_man"]["tools"]
+    assert set(agents["ontario_law_researcher"]["tools"]) == {
+        "website_search_legal_qa", "website_match_guided_pathway"
+    }
+    assert set(agents["intake_packet_builder"]["tools"]) == {
+        "website_calculate_legal_deadline",
+        "website_update_intake_checklist",
+        "website_prepare_printable_packet",
+    }
+    assert "website_search_clinic_directory" in agents["triage_front_man"]["instructions"]
     assert "clinic_directory" not in agents
     assert "first-party" in agents["triage_front_man"]["instructions"].lower()
     for agent in agents.values():
@@ -102,6 +121,18 @@ def test_browser_runtime_validates_main_manifest_network_and_rejects_unsafe_shap
             postalPrefixOnly: runtime.containsPII('M3J'),
             smallClaimsDefence: runtime.calculateDeadline({deadline_type:'small_claims_defence',trigger_date:'2026-12-01'}, 'en-CA').estimated_due_date
           };
+          const legacyNames = structuredClone(network);
+          const legacyActions = [
+            'search_legal_qa', 'match_guided_pathway', 'search_clinic_directory',
+            'calculate_legal_deadline', 'update_intake_checklist', 'prepare_printable_packet'
+          ];
+          for (const agent of legacyNames.tools) {
+            agent.tools = (agent.tools || []).map(name =>
+              typeof name === 'string' && name.startsWith('website_') && legacyActions.includes(name.slice(8))
+                ? name.slice(8) : name
+            );
+          }
+          valid.legacySiteActionNames = runtime.validateNetwork(legacyNames, entry, linksForNetwork);
           const duplicate = structuredClone(network);
           duplicate.tools.push(structuredClone(duplicate.tools[1]));
           valid.duplicate = runtime.validateNetwork(duplicate, entry, linksForNetwork);
@@ -127,6 +158,7 @@ def test_browser_runtime_validates_main_manifest_network_and_rejects_unsafe_shap
     assert result["manifest"] == []
     assert result["links"] == []
     assert result["network"] == []
+    assert result["legacySiteActionNames"] == []
     assert result["emptyPeers"] is True
     assert result["piiEmail"] is True
     assert result["piiStreet"] is True
