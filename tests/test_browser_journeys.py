@@ -391,7 +391,7 @@ def test_redesigned_homepage_reflows_and_keeps_display_controls_working(live_ser
         assert sidebar.evaluate("el => el.getBoundingClientRect().left") > page.evaluate("window.innerWidth / 2")
         assert sidebar.evaluate("el => el.getBoundingClientRect().right") <= page.evaluate("window.innerWidth - 20")
         assert sidebar.evaluate("el => el.getBoundingClientRect().right") <= page.evaluate("window.innerWidth")
-        assert sidebar.evaluate("el => getComputedStyle(el).position") == "static"
+        assert sidebar.evaluate("el => getComputedStyle(el).position") == "relative"
         # Keep the original 70rem page shell; the assistant must not widen the site.
         # The 150% accessibility scale intentionally makes the viewport gutters larger.
         expected_shell = page.evaluate("Math.min(70 * parseFloat(getComputedStyle(document.documentElement).fontSize), window.innerWidth - 3 * parseFloat(getComputedStyle(document.documentElement).fontSize))")
@@ -399,7 +399,7 @@ def test_redesigned_homepage_reflows_and_keeps_display_controls_working(live_ser
         assert page.locator(".header-inner").evaluate("el => Math.round(el.getBoundingClientRect().width)") == round(expected_shell)
         assert page.locator("main").evaluate("el => Math.abs(el.getBoundingClientRect().left - (window.innerWidth - el.getBoundingClientRect().width) / 2) < 1")
         assert page.locator(".legal-notice").evaluate("el => Boolean(el.compareDocumentPosition(document.querySelector('#conversation-entry')) & Node.DOCUMENT_POSITION_FOLLOWING)")
-        assert page.locator("#conversation-entry").evaluate("el => getComputedStyle(el).position") == "static"
+        assert page.locator("#conversation-entry").evaluate("el => getComputedStyle(el).position") == "relative"
         assert page.locator(".landing-footer-row").evaluate("el => getComputedStyle(el).display") == "grid"
         page.locator("#conversation-hide").click()
         assert page.locator(".conversation-panel").is_hidden()
@@ -409,7 +409,7 @@ def test_redesigned_homepage_reflows_and_keeps_display_controls_working(live_ser
         browser.close()
 
 @pytest.mark.browser
-def test_assistant_is_compact_at_bottom_right_and_expands_in_normal_flow(live_services):
+def test_assistant_opens_upward_without_changing_page_height(live_services):
     origin = live_services["main"].rstrip("/")
     client = TestClient(main_app, base_url=origin)
     with sync_playwright() as playwright:
@@ -432,7 +432,7 @@ def test_assistant_is_compact_at_bottom_right_and_expands_in_normal_flow(live_se
         assert sidebar.evaluate("el => el.classList.contains('is-collapsed')")
         assert page.locator("#conversation-reopen").is_visible()
         assert page.locator(".conversation-panel").is_hidden()
-        assert sidebar.evaluate("el => getComputedStyle(el).position") == "static"
+        assert sidebar.evaluate("el => getComputedStyle(el).position") == "relative"
         assert sidebar.evaluate("el => el.getBoundingClientRect().left > innerWidth / 2")
         assert original["footerHeight"] <= original["noticeHeight"] + 2
 
@@ -445,19 +445,36 @@ def test_assistant_is_compact_at_bottom_right_and_expands_in_normal_flow(live_se
           topicsTop: document.querySelector('.topic-grid').getBoundingClientRect().top + scrollY,
           topicsBottom: document.querySelector('.topic-grid').getBoundingClientRect().bottom + scrollY,
           panelTop: document.querySelector('.conversation-panel').getBoundingClientRect().top + scrollY,
-          footerTop: document.querySelector('.landing-footer-row').getBoundingClientRect().top + scrollY,
-          position: getComputedStyle(document.querySelector('#conversation-entry')).position
+          panelBottom: document.querySelector('.conversation-panel').getBoundingClientRect().bottom,
+          launcherTop: document.querySelector('#conversation-reopen').getBoundingClientRect().top,
+          sidebarPosition: getComputedStyle(document.querySelector('#conversation-entry')).position,
+          panelPosition: getComputedStyle(document.querySelector('.conversation-panel')).position
         })""")
         assert expanded["heroTop"] == original["heroTop"]
         assert expanded["heroWidth"] == original["heroWidth"]
         assert expanded["topicsTop"] == original["topicsTop"]
         assert expanded["topicsBottom"] == original["topicsBottom"]
-        assert abs(expanded["panelTop"] - expanded["footerTop"]) < 1
-        assert expanded["position"] == "static"
-        assert expanded["height"] > original["height"]
+        assert expanded["height"] == original["height"]
+        assert expanded["sidebarPosition"] == "relative"
+        assert expanded["panelPosition"] == "absolute"
+        assert abs((expanded["launcherTop"] - expanded["panelBottom"]) - 12) < 1
 
         page.locator("#conversation-hide").click()
         assert page.evaluate("document.documentElement.scrollHeight") == original["height"]
+
+        page.set_viewport_size({"width": 390, "height": 844})
+        mobile_before = page.evaluate("document.documentElement.scrollHeight")
+        mobile_topics_top = page.locator(".topic-grid").evaluate("el => el.getBoundingClientRect().top + scrollY")
+        page.locator("#conversation-reopen").click()
+        assert page.locator(".conversation-panel").is_visible()
+        mobile_after = page.evaluate("document.documentElement.scrollHeight")
+        assert mobile_after == mobile_before
+        assert page.locator(".topic-grid").evaluate("el => el.getBoundingClientRect().top + scrollY") == mobile_topics_top
+        assert page.locator("#conversation-entry").evaluate("el => getComputedStyle(el).position") == "relative"
+        assert page.locator(".conversation-panel").evaluate("el => getComputedStyle(el).position") == "absolute"
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+        page.locator("#conversation-hide").click()
+        assert page.evaluate("document.documentElement.scrollHeight") == mobile_before
         browser.close()
 
 @pytest.mark.browser

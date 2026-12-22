@@ -1232,14 +1232,16 @@ byId('inference-provider').addEventListener('change', configureProviderForm);
 byId('conversation-hide').addEventListener('click', () => {
   const sidebar = byId('conversation-entry');
   sidebar.classList.add('is-collapsed');
+  sidebar.classList.remove('is-open');
   byId('conversation-hide').setAttribute('aria-expanded', 'false');
-  byId('conversation-reopen').hidden = false;
+  byId('conversation-reopen').setAttribute('aria-expanded', 'false');
 });
 byId('conversation-reopen').addEventListener('click', () => {
   const sidebar = byId('conversation-entry');
   sidebar.classList.remove('is-collapsed');
+  sidebar.classList.add('is-open');
   byId('conversation-hide').setAttribute('aria-expanded', 'true');
-  byId('conversation-reopen').hidden = true;
+  byId('conversation-reopen').setAttribute('aria-expanded', 'true');
   byId('conversation-hide').focus();
 });
 byId('conversation-configure-provider').addEventListener('click', () => openAssistantSettings(byId('conversation-configure-provider')));
