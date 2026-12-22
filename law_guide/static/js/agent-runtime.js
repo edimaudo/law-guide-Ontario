@@ -823,6 +823,8 @@
       if (!response.ok || !response.body) {
         const body = await response.text().catch(() => '');
         global.clearTimeout(timeout);
+        if (response.status === 401) throw new Error('The API key was rejected. Check the credentials in Assistant settings.');
+        if (response.status === 403) throw new Error('The provider denied access. Check the account permissions and configuration in Assistant settings.');
         throw new Error(`The inference router returned HTTP ${response.status}. ${cleanText(body, 400)}`);
       }
       const reader = response.body.getReader();

@@ -910,13 +910,39 @@ byId('language-switch').addEventListener('click', () => {
 
 let agentRuntime = null;
 let assistantStream = null;
+const assistantConversation = [];
+function scrollAssistantThread() {
+  const thread = byId('assistant-answer');
+  thread.scrollTop = thread.scrollHeight;
+}
+function appendUserMessage(message) {
+  byId('assistant-empty').hidden = true;
+  const bubble = document.createElement('div');
+  bubble.className = 'chat-message chat-message-user';
+  const content = document.createElement('p');
+  content.textContent = message;
+  bubble.append(content);
+  byId('assistant-answer').append(bubble);
+  scrollAssistantThread();
+}
 function appendAssistantDelta(delta) {
+  byId('assistant-empty').hidden = true;
   if (!assistantStream) {
+    const bubble = document.createElement('div');
+    bubble.className = 'chat-message chat-message-assistant';
     assistantStream = document.createElement('p');
     assistantStream.className = 'assistant-response-text';
-    byId('assistant-answer').append(assistantStream);
+    bubble.append(assistantStream);
+    byId('assistant-answer').append(bubble);
   }
   assistantStream.textContent += delta;
+  scrollAssistantThread();
+}
+function buildAssistantPrompt(question) {
+  const recent = assistantConversation.slice(-8);
+  if (!recent.length) return question;
+  const transcript = recent.map((item) => `${item.role === 'user' ? 'User' : 'Assistant'}: ${item.content}`).join('\n');
+  return `Previous conversation (for context only):\n${transcript}\n\nCurrent question: ${question}`;
 }
 
 function renderAgentInspector(snapshot) {
@@ -1184,18 +1210,40 @@ function configureProviderForm() {
     byId('inference-key').required = preset.keyRequired;
   }
 }
-byId('inference-provider').addEventListener('change', configureProviderForm);
-byId('assistant-open').addEventListener('click', () => {
+function syncConversationState() {
+  const profile = agentRuntime?.currentProfile();
+  const configured = Boolean(profile?.provider && profile?.baseUrl && profile?.model);
+  byId('conversation-provider-setup').hidden = configured;
+  byId('conversation-active').hidden = !configured;
+}
+function openAssistantSettings(trigger) {
   const profile = agentRuntime?.currentProfile();
   if (profile) {
     byId('inference-provider').value = profile.provider;
     byId('inference-endpoint').value = profile.baseUrl;
     byId('inference-model').value = profile.model;
     byId('inference-key').value = '';
-    byId('inference-key').required = false;
+    const preset = window.AgentRuntime.providers[profile.provider];
+    byId('inference-key').required = Boolean(preset?.keyRequired && !profile.configured);
   } else configureProviderForm();
-  openDialog('assistant-dialog', byId('assistant-open'));
+  openDialog('assistant-dialog', trigger);
+}
+byId('inference-provider').addEventListener('change', configureProviderForm);
+byId('conversation-hide').addEventListener('click', () => {
+  const sidebar = byId('conversation-entry');
+  sidebar.classList.add('is-collapsed');
+  byId('conversation-hide').setAttribute('aria-expanded', 'false');
+  byId('conversation-reopen').hidden = false;
 });
+byId('conversation-reopen').addEventListener('click', () => {
+  const sidebar = byId('conversation-entry');
+  sidebar.classList.remove('is-collapsed');
+  byId('conversation-hide').setAttribute('aria-expanded', 'true');
+  byId('conversation-reopen').hidden = true;
+  byId('conversation-hide').focus();
+});
+byId('conversation-configure-provider').addEventListener('click', () => openAssistantSettings(byId('conversation-configure-provider')));
+byId('conversation-configure-provider-primary').addEventListener('click', () => openAssistantSettings(byId('conversation-configure-provider-primary')));
 byId('inference-form').addEventListener('submit', (event) => {
   event.preventDefault();
   try {
@@ -1209,6 +1257,7 @@ byId('inference-form').addEventListener('submit', (event) => {
     byId('inference-key').required = false;
     showStatus(byId('inference-status'), `${locale === 'fr-CA' ? 'Routeur enregistré' : 'Router saved'}: ${saved.provider} — ${saved.model}`);
     renderAgentInspector(agentRuntime.snapshot());
+    syncConversationState();
   } catch (error) { showStatus(byId('inference-status'), error.message, true); }
 });
 byId('clear-inference').addEventListener('click', () => {
@@ -1218,6 +1267,7 @@ byId('clear-inference').addEventListener('click', () => {
   byId('inference-model').value = '';
   showStatus(byId('inference-status'), locale === 'fr-CA' ? 'Le profil de modèle et la clé ont été supprimés de ce navigateur.' : 'The model profile and key were deleted from this browser.');
   renderAgentInspector(agentRuntime.snapshot());
+  syncConversationState();
 });
 byId('assistant-form').addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -1225,23 +1275,31 @@ byId('assistant-form').addEventListener('submit', async (event) => {
   if (!question) return;
   agentRuntime.setPrivateContext(readPrivateIntake());
   byId('assistant-submit').disabled = true;
-  byId('assistant-answer').replaceChildren();
+  const prompt = buildAssistantPrompt(question);
+  appendUserMessage(question);
+  assistantConversation.push({ role: 'user', content: question });
   assistantStream = null;
   showStatus(byId('assistant-status'), locale === 'fr-CA' ? 'Recherche de renseignements…' : 'Working on your question…');
   try {
-    const answer = await agentRuntime.chat(question, locale);
+    const answer = await agentRuntime.chat(prompt, locale);
     if (!assistantStream) appendAssistantDelta(answer);
+    assistantConversation.push({ role: 'assistant', content: assistantStream?.textContent || answer });
+    if (assistantConversation.length > 10) assistantConversation.splice(0, assistantConversation.length - 10);
+    byId('assistant-question').value = '';
     showStatus(byId('assistant-status'), locale === 'fr-CA' ? 'Réponse terminée. Vérifiez les sources officielles.' : 'Answer complete. Check the official sources.');
   } catch (error) {
+    const lastTurn = assistantConversation[assistantConversation.length - 1];
+    if (lastTurn?.role === 'user' && lastTurn.content === question) assistantConversation.pop();
     showStatus(byId('assistant-status'), error.message || (locale === 'fr-CA' ? 'La question n’a pas pu être traitée.' : 'The question could not be completed.'), true);
   } finally {
     byId('assistant-submit').disabled = false;
+    byId('assistant-question').focus();
     renderAgentInspector(agentRuntime.snapshot());
   }
 });
 
 agentRuntime = window.AgentRuntime.createRuntime({ ...(window.LawGuideAgentRuntimeConfig || {}), ui: {
-  onStart: () => { assistantStream = null; byId('assistant-answer').replaceChildren(); },
+  onStart: () => { assistantStream = null; },
   onDelta: appendAssistantDelta,
   onStatus: (message, isError) => showStatus(byId('assistant-status'), message, Boolean(isError)),
   onReady: (snapshot) => {
@@ -1258,7 +1316,7 @@ agentRuntime = window.AgentRuntime.createRuntime({ ...(window.LawGuideAgentRunti
     return renderPrintablePacket(payload, printWindow, byId('packet-include-private').checked);
   },
 }});
-agentRuntime.initialize().then(() => { renderAgentInspector(agentRuntime.snapshot()); });
+agentRuntime.initialize().then(() => { renderAgentInspector(agentRuntime.snapshot()); syncConversationState(); });
 
 loadPreferences();
 applyLanguage();

@@ -80,7 +80,9 @@ def _install_actual_app(page, locale: str, client: TestClient, origin: str, scen
           const callNumber = modelRequestNumber++;
           const toolCall = (name, args, id) => ({{choices:[{{delta:{{tool_calls:[{{index:0,id,type:'function',function:{{name,arguments:JSON.stringify(args)}}}}]}}}}]}});
           let answer;
-          if (scenario === 'oversized') {{
+          if (scenario === 'unauthorized') {{
+            return new Response(JSON.stringify({{error:{{message:'Invalid API key'}}}}), {{status:401,headers:{{'Content-Type':'application/json'}}}});
+          }} else if (scenario === 'oversized') {{
             answer = {{choices:[{{delta:{{content:'x'.repeat(110000)}}}}]}};
           }} else if (scenario === 'internal') {{
             const answers = [
@@ -133,7 +135,9 @@ def _install_actual_app(page, locale: str, client: TestClient, origin: str, scen
 
 
 def _configure_custom_router(page) -> None:
-    page.locator("#assistant-open").click()
+    if page.locator("#conversation-entry").evaluate("el => el.classList.contains('is-collapsed')"):
+        page.locator("#conversation-reopen").click()
+    page.locator("#conversation-configure-provider").click()
     assert page.locator("#inference-status").is_hidden()
     assert page.locator("#assistant-dialog [data-close-dialog=assistant-dialog]").count() == 1
     page.locator("#inference-provider").select_option("custom")
@@ -143,6 +147,8 @@ def _configure_custom_router(page) -> None:
     page.locator("#save-inference").click()
     assert page.locator("#inference-status").is_visible()
     assert "Router saved" in page.locator("#inference-status").inner_text()
+    assert page.locator("#conversation-provider-setup").is_hidden()
+    assert page.locator("#conversation-active").is_visible()
     page.locator("#assistant-dialog [data-close-dialog=assistant-dialog]").click()
 
 
@@ -171,7 +177,7 @@ def test_bilingual_search_and_read_only_directory_stay_inside_law_guide(live_ser
         assert page.locator("#search-input").is_visible()
         assert page.locator("#guided").is_hidden()
         assert page.locator("#legal-help").evaluate("el => el.parentElement.classList.contains('legal-help-section')")
-        assert page.locator(".legal-help-section").evaluate("el => el.parentElement === document.querySelector('main')")
+        assert page.locator(".legal-help-section").evaluate("el => el.parentElement.classList.contains('landing-content-column')")
         assert page.locator(".legal-help-section").evaluate("el => el.previousElementSibling.classList.contains('topic-explorer')")
         assert page.locator("#clinic-status").is_hidden()
         assert page.locator("#clinic-status").inner_text() == ""
@@ -209,7 +215,7 @@ def test_bilingual_search_and_read_only_directory_stay_inside_law_guide(live_ser
         assert french_page.locator("#search-input").is_visible()
         assert french_page.locator("#clinic-status").is_hidden()
         assert french_page.locator("#legal-help").evaluate("el => el.parentElement.classList.contains('legal-help-section')")
-        assert french_page.locator(".legal-help-section").evaluate("el => el.parentElement === document.querySelector('main')")
+        assert french_page.locator(".legal-help-section").evaluate("el => el.parentElement.classList.contains('landing-content-column')")
         assert french_page.locator("#legal-help-heading").inner_text() == "Trouver de l’aide juridique gratuite"
         french_page.locator(".topic-card.topic-family").click()
         assert french_page.locator("#search-input").input_value() == "Je me sépare de mon conjoint"
@@ -232,7 +238,6 @@ def test_byok_internal_agent_delegation_and_directory_action_use_first_party_api
         _configure_custom_router(page)
         _complete_guided_pathway(page)
         page.locator("#intake-full-name").fill("Private Packet Person")
-        page.locator("#assistant-section > summary").click()
         page.locator("#assistant-question").fill("Research the N12 rules and update my action checklist.")
         page.locator("#assistant-form button[type=submit]").click()
         page.locator("#action-confirm-dialog").wait_for(state="visible")
@@ -254,13 +259,22 @@ def test_byok_internal_agent_delegation_and_directory_action_use_first_party_api
         assert "Private Packet Person" not in request_bodies
         assert "Private Packet Person" not in json.dumps(page.evaluate("window.__apiRequests"))
         assert page.evaluate("window.__externalRequests") == []
+        assert page.locator("#assistant-empty").is_hidden()
+        assert page.locator("#assistant-answer .chat-message-user").count() == 1
+        assert page.locator("#assistant-answer .chat-message-assistant").count() == 1
+        page.locator("#assistant-question").fill("What should I do next?")
+        page.locator("#assistant-submit").click()
+        page.wait_for_function("() => document.querySelector('#assistant-answer').textContent.includes('No further action is available.')")
+        assert page.locator("#assistant-answer .chat-message-user").count() == 2
+        assert page.locator("#assistant-answer .chat-message-assistant").count() == 2
+        latest_request = page.evaluate("window.__modelRequests[window.__modelRequests.length - 1]")
+        assert "Previous conversation (for context only)" in latest_request["body"]["messages"][1]["content"]
 
         directory_page = browser.new_page(viewport={"width": 1440, "height": 1000})
         _install_actual_app(directory_page, "en-CA", client, origin, scenario="directory")
         directory_page.wait_for_function("() => document.querySelector('#inspector-network').textContent.includes('browser-executed Ontario')")
         _configure_custom_router(directory_page)
         _complete_guided_pathway(directory_page)
-        directory_page.locator("#assistant-section > summary").click()
         directory_page.locator("#assistant-question").fill("Find legal clinics for postal prefix M3J.")
         directory_page.locator("#assistant-form button[type=submit]").click()
         directory_page.wait_for_function("() => document.querySelector('#assistant-answer').textContent.includes('local directory returned')")
@@ -291,7 +305,6 @@ def test_packet_action_requires_confirmation_and_remains_local(live_services):
         page.wait_for_function("() => document.querySelector('#inspector-network').textContent.includes('browser-executed Ontario')")
         _configure_custom_router(page)
         _complete_guided_pathway(page)
-        page.locator("#assistant-section > summary").click()
         page.locator("#assistant-question").fill("Prepare a printable summary of the N12 information.")
         page.locator("#assistant-form button[type=submit]").click()
         page.locator("#action-confirm-dialog").wait_for(state="visible")
@@ -325,7 +338,6 @@ def test_model_stream_response_size_is_bounded(live_services):
         page.wait_for_function("() => document.querySelector('#inspector-network').textContent.includes('browser-executed Ontario')")
         _configure_custom_router(page)
         _complete_guided_pathway(page)
-        page.locator("#assistant-section > summary").click()
         page.locator("#assistant-question").fill("Explain the general Ontario legal information workflow.")
         page.locator("#assistant-form button[type=submit]").click()
         page.wait_for_function("() => document.querySelector('#assistant-status').textContent.includes('response-size limit')")
@@ -346,6 +358,19 @@ def test_redesigned_homepage_reflows_and_keeps_display_controls_working(live_ser
         page.wait_for_function("() => document.querySelector('#inspector-network').textContent.includes('browser-executed Ontario')")
 
         assert page.locator(".topic-card").count() == 5
+        assert page.locator("#conversation-entry").evaluate("el => el.classList.contains('is-collapsed')")
+        assert page.locator(".conversation-panel").is_hidden()
+        assert page.locator("#conversation-reopen").is_visible()
+        assert page.locator("#conversation-active").is_hidden()
+        assert page.locator(".topic-explorer").evaluate("el => el.getBoundingClientRect().top") < page.locator("#conversation-entry").evaluate("el => el.getBoundingClientRect().top")
+        page.locator("#conversation-reopen").click()
+        assert page.locator("#conversation-provider-setup").is_visible()
+        assert page.locator("#conversation-provider-list li").all_inner_texts() == [
+            "OpenRouter", "OpenAI", "Mozilla Otari", "Local Ollama", "Custom OpenAI-compatible provider"
+        ]
+        page.locator("#conversation-configure-provider").click()
+        assert page.locator("#assistant-dialog").is_visible()
+        page.locator("#assistant-dialog [data-close-dialog=assistant-dialog]").click()
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
         page.locator("#access-open").click()
         page.locator("[data-scale=large]").click()
@@ -361,4 +386,95 @@ def test_redesigned_homepage_reflows_and_keeps_display_controls_working(live_ser
 
         page.set_viewport_size({"width": 1440, "height": 1000})
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+        sidebar = page.locator("#conversation-entry")
+        content = page.locator(".landing-content-column")
+        assert sidebar.evaluate("el => el.getBoundingClientRect().left") > page.evaluate("window.innerWidth / 2")
+        assert sidebar.evaluate("el => el.getBoundingClientRect().right") <= page.evaluate("window.innerWidth - 20")
+        assert sidebar.evaluate("el => el.getBoundingClientRect().right") <= page.evaluate("window.innerWidth")
+        assert sidebar.evaluate("el => getComputedStyle(el).position") == "static"
+        # Keep the original 70rem page shell; the assistant must not widen the site.
+        # The 150% accessibility scale intentionally makes the viewport gutters larger.
+        expected_shell = page.evaluate("Math.min(70 * parseFloat(getComputedStyle(document.documentElement).fontSize), window.innerWidth - 3 * parseFloat(getComputedStyle(document.documentElement).fontSize))")
+        assert page.locator("main").evaluate("el => Math.round(el.getBoundingClientRect().width)") == round(expected_shell)
+        assert page.locator(".header-inner").evaluate("el => Math.round(el.getBoundingClientRect().width)") == round(expected_shell)
+        assert page.locator("main").evaluate("el => Math.abs(el.getBoundingClientRect().left - (window.innerWidth - el.getBoundingClientRect().width) / 2) < 1")
+        assert page.locator(".legal-notice").evaluate("el => Boolean(el.compareDocumentPosition(document.querySelector('#conversation-entry')) & Node.DOCUMENT_POSITION_FOLLOWING)")
+        assert page.locator("#conversation-entry").evaluate("el => getComputedStyle(el).position") == "static"
+        assert page.locator(".landing-footer-row").evaluate("el => getComputedStyle(el).display") == "grid"
+        page.locator("#conversation-hide").click()
+        assert page.locator(".conversation-panel").is_hidden()
+        assert page.locator("#conversation-reopen").is_visible()
+        page.locator("#conversation-reopen").click()
+        assert page.locator(".conversation-panel").is_visible()
         browser.close()
+
+@pytest.mark.browser
+def test_assistant_is_compact_at_bottom_right_and_expands_in_normal_flow(live_services):
+    origin = live_services["main"].rstrip("/")
+    client = TestClient(main_app, base_url=origin)
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True, executable_path=_browser_path())
+        page = browser.new_page(viewport={"width": 1440, "height": 810})
+        page.set_default_timeout(6000)
+        _install_actual_app(page, "en-CA", client, origin)
+        page.wait_for_function("() => document.querySelector('#inspector-network').textContent.includes('browser-executed Ontario')")
+
+        original = page.evaluate("""() => ({
+          height: document.documentElement.scrollHeight,
+          heroTop: document.querySelector('.hero-shell').getBoundingClientRect().top + scrollY,
+          heroWidth: document.querySelector('.hero-shell').getBoundingClientRect().width,
+          topicsTop: document.querySelector('.topic-grid').getBoundingClientRect().top + scrollY,
+          topicsBottom: document.querySelector('.topic-grid').getBoundingClientRect().bottom + scrollY,
+          footerHeight: document.querySelector('.landing-footer-row').getBoundingClientRect().height,
+          noticeHeight: document.querySelector('.legal-notice').getBoundingClientRect().height
+        })""")
+        sidebar = page.locator("#conversation-entry")
+        assert sidebar.evaluate("el => el.classList.contains('is-collapsed')")
+        assert page.locator("#conversation-reopen").is_visible()
+        assert page.locator(".conversation-panel").is_hidden()
+        assert sidebar.evaluate("el => getComputedStyle(el).position") == "static"
+        assert sidebar.evaluate("el => el.getBoundingClientRect().left > innerWidth / 2")
+        assert original["footerHeight"] <= original["noticeHeight"] + 2
+
+        page.locator("#conversation-reopen").click()
+        assert page.locator(".conversation-panel").is_visible()
+        expanded = page.evaluate("""() => ({
+          height: document.documentElement.scrollHeight,
+          heroTop: document.querySelector('.hero-shell').getBoundingClientRect().top + scrollY,
+          heroWidth: document.querySelector('.hero-shell').getBoundingClientRect().width,
+          topicsTop: document.querySelector('.topic-grid').getBoundingClientRect().top + scrollY,
+          topicsBottom: document.querySelector('.topic-grid').getBoundingClientRect().bottom + scrollY,
+          panelTop: document.querySelector('.conversation-panel').getBoundingClientRect().top + scrollY,
+          footerTop: document.querySelector('.landing-footer-row').getBoundingClientRect().top + scrollY,
+          position: getComputedStyle(document.querySelector('#conversation-entry')).position
+        })""")
+        assert expanded["heroTop"] == original["heroTop"]
+        assert expanded["heroWidth"] == original["heroWidth"]
+        assert expanded["topicsTop"] == original["topicsTop"]
+        assert expanded["topicsBottom"] == original["topicsBottom"]
+        assert abs(expanded["panelTop"] - expanded["footerTop"]) < 1
+        assert expanded["position"] == "static"
+        assert expanded["height"] > original["height"]
+
+        page.locator("#conversation-hide").click()
+        assert page.evaluate("document.documentElement.scrollHeight") == original["height"]
+        browser.close()
+
+@pytest.mark.browser
+def test_invalid_provider_credentials_show_settings_guidance(live_services):
+    origin = live_services["main"].rstrip("/")
+    client = TestClient(main_app, base_url=origin)
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True, executable_path=_browser_path())
+        page = browser.new_page(viewport={"width": 1440, "height": 1000})
+        page.set_default_timeout(7000)
+        _install_actual_app(page, "en-CA", client, origin, scenario="unauthorized")
+        page.wait_for_function("() => document.querySelector('#inspector-network').textContent.includes('browser-executed Ontario')")
+        _configure_custom_router(page)
+        page.locator("#assistant-question").fill("Explain the general steps for an Ontario tenant who receives an N12 notice.")
+        page.locator("#assistant-submit").click()
+        page.wait_for_function("() => document.querySelector('#assistant-status').textContent.includes('API key was rejected')")
+        assert "Assistant settings" in page.locator("#assistant-status").inner_text()
+        assert page.locator("#conversation-active").is_visible()
+        browser.close()
+

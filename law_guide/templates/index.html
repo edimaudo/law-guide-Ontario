@@ -19,7 +19,6 @@
         <span>Law Guide <strong>Ontario</strong></span>
       </a>
       <div class="header-actions" role="group" aria-label="{{ 'Paramètres du site' if locale == 'fr-CA' else 'Site settings' }}">
-        <button class="text-button" id="assistant-open" type="button">{{ "Paramètres de l’assistant" if locale == "fr-CA" else "Assistant settings" }}</button>
         <button class="text-button" id="access-open" type="button" data-i18n="displaySettings">Display settings</button>
         <button class="text-button language-button" id="language-switch" type="button" aria-label="Passer en français">Français</button>
       </div>
@@ -27,6 +26,7 @@
   </header>
 
   <main id="main" tabindex="-1">
+    <div class="landing-layout">
     <section class="hero-shell" aria-labelledby="page-heading">
       <div class="hero-copy">
         <h1 id="page-heading" data-i18n="heroTitle">{{ "Des renseignements gratuits sur les problèmes juridiques en Ontario." if locale == "fr-CA" else "Free information about legal problems in Ontario." }}</h1>
@@ -46,6 +46,11 @@
         <p class="status-line" id="triage-status" role="status" aria-live="polite" aria-atomic="true" hidden></p>
       </section>
     </section>
+
+      <div class="landing-content-column">
+
+
+
 
     <section class="topic-explorer" aria-labelledby="topic-explorer-title">
       <div class="topic-explorer-heading">
@@ -264,20 +269,6 @@
             </div>
           </details>
 
-          <details class="tool-disclosure" id="assistant-section">
-            <summary>{{ "Poser une question complémentaire" if locale == "fr-CA" else "Ask a follow-up question" }}</summary>
-            <div class="disclosure-content">
-              <p class="field-hint">{{ "L’assistant utilise votre fournisseur de modèle sélectionné. N’incluez aucun renseignement personnel. Les réponses doivent être vérifiées auprès des sources citées." if locale == "fr-CA" else "The assistant uses your selected model provider. Do not include personal details. Check answers against the cited sources." }}</p>
-              <form id="assistant-form">
-                <label for="assistant-question">{{ "Votre question" if locale == "fr-CA" else "Your question" }}</label>
-                <textarea id="assistant-question" rows="3" maxlength="1200" required></textarea>
-                <button class="primary-button" id="assistant-submit" type="submit">{{ "Poser la question" if locale == "fr-CA" else "Ask question" }}</button>
-              </form>
-              <div id="assistant-status" class="status-line" role="status" aria-live="polite"></div>
-              <div id="assistant-answer" class="assistant-answer" aria-live="polite"></div>
-            </div>
-          </details>
-
           <div class="packet-action">
             <button class="secondary-button" id="open-packet" type="button" data-i18n="preparePacket">Create a printable summary</button>
             <p id="packet-status" class="status-line" role="status" aria-live="polite" aria-atomic="true"></p>
@@ -311,7 +302,45 @@
         <ul id="inspector-log"><li>{{ "Aucune activité." if locale == "fr-CA" else "No activity yet." }}</li></ul>
       </div>
     </details>
-    <p class="legal-notice" role="note" data-i18n="legalNotice">This site provides general legal information, not legal advice. Its guides cover selected issues and may not account for every rule or exception. Check current official sources and seek advice from a lawyer or licensed paralegal for your situation.</p>
+      <div class="landing-footer-row">
+        <p class="legal-notice" role="note" data-i18n="legalNotice">This site provides general legal information, not legal advice. Its guides cover selected issues and may not account for every rule or exception. Check current official sources and seek advice from a lawyer or licensed paralegal for your situation.</p>
+        <aside class="conversation-sidebar is-collapsed" id="conversation-entry" aria-label="{{ 'Assistant juridique' if locale == 'fr-CA' else 'Legal assistant' }}">
+          <section class="conversation-panel" id="conversation-panel-content">
+            <header class="conversation-panel-header">
+              <h2 id="conversation-heading">{{ "Assistant juridique" if locale == "fr-CA" else "Legal assistant" }}</h2>
+              <div class="conversation-header-actions"><button class="text-button conversation-settings" id="conversation-configure-provider" type="button">{{ "Paramètres" if locale == "fr-CA" else "Settings" }}</button><button class="text-button conversation-hide" id="conversation-hide" type="button" aria-controls="conversation-panel-content" aria-expanded="false">{{ "Masquer" if locale == "fr-CA" else "Hide" }}</button></div>
+            </header>
+            <div id="conversation-provider-setup" class="conversation-provider-setup">
+              <h3>{{ "Commencer une conversation" if locale == "fr-CA" else "Start a conversation" }}</h3>
+              <p>{{ "Pour utiliser l’assistant juridique, configurez l’un de ces fournisseurs dans les paramètres :" if locale == "fr-CA" else "To use the AI assistant, configure one of these providers in Settings:" }}</p>
+              <ul class="conversation-provider-list" id="conversation-provider-list" aria-label="{{ 'Fournisseurs d’IA disponibles' if locale == 'fr-CA' else 'Available AI providers' }}">
+                <li>OpenRouter</li>
+                <li>OpenAI</li>
+                <li>Mozilla Otari</li>
+                <li>Local Ollama</li>
+                <li>{{ "Fournisseur personnalisé compatible avec OpenAI" if locale == "fr-CA" else "Custom OpenAI-compatible provider" }}</li>
+              </ul>
+              <button class="primary-button" id="conversation-configure-provider-primary" type="button">{{ "Configurer un fournisseur" if locale == "fr-CA" else "Configure a provider" }}</button>
+            </div>
+            <div id="conversation-active" class="conversation-active" hidden>
+              <div class="conversation-empty" id="assistant-empty">{{ "Posez une question sur un problème juridique en Ontario." if locale == "fr-CA" else "Ask a question about a legal issue in Ontario." }}</div>
+              <div id="assistant-answer" class="assistant-thread" role="log" aria-live="polite" aria-relevant="additions text" aria-label="{{ 'Conversation avec l’assistant juridique' if locale == 'fr-CA' else 'Conversation with the legal assistant' }}"></div>
+              <div id="assistant-status" class="chat-status" role="status" aria-live="polite" hidden></div>
+              <form id="assistant-form" class="conversation-form">
+                <label class="visually-hidden" for="assistant-question">{{ "Votre question" if locale == "fr-CA" else "Your question" }}</label>
+                <textarea id="assistant-question" rows="3" maxlength="1200" required placeholder="{{ 'Écrivez votre question…' if locale == 'fr-CA' else 'Write your question…' }}"></textarea>
+                <div class="conversation-composer-actions">
+                  <p class="conversation-disclaimer">{{ "Renseignements juridiques généraux, pas des conseils juridiques." if locale == "fr-CA" else "General legal information, not legal advice." }}</p>
+                  <button class="primary-button" id="assistant-submit" type="submit">{{ "Envoyer" if locale == "fr-CA" else "Send" }}</button>
+                </div>
+              </form>
+            </div>
+          </section>
+          <button class="conversation-reopen" id="conversation-reopen" type="button" aria-controls="conversation-panel-content">{{ "Ouvrir l’assistant juridique" if locale == "fr-CA" else "Open legal assistant" }}</button>
+        </aside>
+      </div>
+      </div>
+    </div>
   </main>
 
   <dialog class="dialog" id="assistant-dialog" aria-labelledby="assistant-settings-title">
@@ -324,7 +353,7 @@
       <form id="inference-form" class="form-stack">
         <label for="inference-provider">{{ "Fournisseur" if locale == "fr-CA" else "Provider" }}</label>
         <select id="inference-provider">
-          <option value="openai">OpenAI</option><option value="openrouter">OpenRouter</option><option value="otari">Otari</option><option value="ollama">Ollama (local)</option><option value="custom">{{ "Routeur compatible personnalisé" if locale == "fr-CA" else "Custom OpenAI-compatible router" }}</option>
+          <option value="openrouter">OpenRouter</option><option value="openai">OpenAI</option><option value="otari">Mozilla Otari</option><option value="ollama">Local Ollama</option><option value="custom">{{ "Fournisseur personnalisé compatible avec OpenAI" if locale == "fr-CA" else "Custom OpenAI-compatible provider" }}</option>
         </select>
         <label for="inference-endpoint">{{ "URL de base du routeur" if locale == "fr-CA" else "Router base URL" }}</label>
         <input id="inference-endpoint" type="url" maxlength="1000" placeholder="https://provider.example/v1" required>
