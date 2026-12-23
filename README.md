@@ -1,8 +1,6 @@
 # Law Guide Ontario
 
-Law Guide Ontario is a bilingual (English and French) legal-information application for people dealing with selected legal problems in Ontario. It helps visitors find plain-language information, follow issue-specific steps, identify official sources, locate community legal clinics and prepare an information summary.
-
-The application provides general information, not legal advice. Its guides cover selected issues and are not a complete statement of Ontario or Canadian law.
+Law Guide Ontario is a bilingual (English and French) legal-information application for people dealing with selected legal problems in Ontario. It helps visitors find plain-language information, follow issue-specific steps, identify official sources, locate community legal clinics and prepare an information summary. It was inspired by [steps to justice](https://stepstojustice.ca)
 
 ## Key features
 
