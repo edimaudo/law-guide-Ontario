@@ -119,9 +119,6 @@ Automated accessibility and browser regression tests are included. They do not e
 
 Provider-side retention and hosting or reverse-proxy logs are outside the application's control. Review the selected provider's privacy terms before configuring the assistant.
 
-## Directory maintenance
-
-The directory is bundled with the application and is not a live clinic feed. A weekly GitHub Actions workflow checks the official CLEO directory PDF. When the source changes, it creates a review pull request with the new source files; it does not replace the live records. A maintainer must review and update the normalized directory data. Use the official [Legal Aid Ontario clinic locator](https://www.legalaid.on.ca/legal-clinics/) to confirm catchment and current service information.
 
 ## Standalone privacy utility
 
